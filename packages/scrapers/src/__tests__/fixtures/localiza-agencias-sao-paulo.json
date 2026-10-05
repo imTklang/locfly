@@ -1,0 +1,270 @@
+[
+  {
+    "codigoPais": "0055",
+    "agencias": [
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AAARB",
+        "codigoIata": "ARU",
+        "nome": "AEROPORTO DE ARAÇATUBA (ARU)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "ARACATUBA",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AACPQ",
+        "codigoIata": "VCP",
+        "nome": "AEROPORTO DE CAMPINAS (VCP)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "CAMPINAS",
+            "cidadeMetropolitana": "CAMPINAS",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AAGRU",
+        "codigoIata": "GRU",
+        "nome": "AEROPORTO DE GUARULHOS (GRU)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "GUARULHOS",
+            "cidadeMetropolitana": "SAO PAULO",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AAPPD",
+        "codigoIata": "PPB",
+        "nome": "AEROPORTO DE PRESIDENTE PRUDENTE (PPB)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "PRESIDENTE PRUDENTE",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AARPT",
+        "codigoIata": "RAO",
+        "nome": "AEROPORTO DE RIBEIRÃO PRETO (RAO)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "RIBEIRAO PRETO",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AASRP",
+        "codigoIata": "SJP",
+        "nome": "AEROPORTO DE SÃO JOSÉ DO RIO PRETO (SJP)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "SAO JOSE DO RIO PRETO",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AACGH",
+        "codigoIata": "CGH",
+        "nome": "AEROPORTO DE CONGONHAS (CGH)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "SAO PAULO",
+            "cidadeMetropolitana": "SAO PAULO",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AACTN",
+        "nome": "AEROPORTO EXECUTIVO CATARINA (JHF)",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "SAO ROQUE",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACAMC",
+        "codigoIata": "AME",
+        "nome": "AMERICANA - CIDADE JARDIM",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "AMERICANA",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACAMP",
+        "nome": "AMPARO - FIGUEIRA",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "AMPARO",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACARB",
+        "codigoIata": "ARU",
+        "nome": "ARAÇATUBA - CENTRO",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "ARACATUBA",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACAQA",
+        "codigoIata": "AQA",
+        "nome": "ARARAQUARA - FONTE",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "ARARAQUARA",
+            "cidadeMetropolitana": "ARARAQUARA",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACARA",
+        "codigoIata": "ARA",
+        "nome": "ARARAS - JD. BELVEDERE",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "ARARAS",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACSSI",
+        "codigoIata": "AIF",
+        "nome": "ASSIS - VILA TENIS CLUB",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "ASSIS",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACATI",
+        "codigoIata": "ABA",
+        "nome": "ATIBAIA - ALVINÓPOLIS",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "ATIBAIA",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACAVA",
+        "codigoIata": "AVA",
+        "nome": "AVARÉ - CENTRO",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "AVARE",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACBRS",
+        "codigoIata": "BAT",
+        "nome": "CENTRO - BARRETOS",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "BARRETOS",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACALP",
+        "codigoIata": "BRI",
+        "nome": "BARUERI - ALPHAVILLE",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "BARUERI",
+            "cidadeMetropolitana": "SAO PAULO",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACSTB",
+        "codigoIata": "BRI",
+        "nome": "BARUERI - SHOPPING TAMBORÉ",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "BARUERI",
+            "uf": "SP"
+          }
+        ]
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACBTA",
+        "codigoIata": "BTA",
+        "nome": "BATATAIS - CENTRO",
+        "enderecos": [
+          {
+            "tipo": "Retirada",
+            "cidade": "BATATAIS",
+            "uf": "SP"
+          }
+        ]
+      }
+    ]
+  }
+]

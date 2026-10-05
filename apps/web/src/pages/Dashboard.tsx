@@ -11,7 +11,8 @@ import { SiteNav } from '../components/SiteNav';
 import { CarOfferCard } from '../components/CarOfferCard';
 import { AlertDialog } from '../components/AlertDialog';
 import { Field, FormError, FormSuccess } from '../components/Field';
-import { ToastContainer, useToast } from '../components/Toast';
+import { ToastContainer } from '../components/Toast';
+import { useToast } from '../hooks/useToast';
 
 type Tab = 'bookmarks' | 'alerts' | 'account';
 const TABS: Array<{ id: Tab; label: string; icon: typeof Heart }> = [
@@ -35,7 +36,7 @@ function VerifyBanner({ onToast }: { onToast: (m: string, t?: 'success' | 'error
   }
   return (
     <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-      <span className="flex items-center gap-2"><MailWarning className="h-4 w-4 shrink-0" aria-hidden />Confirme seu e-mail para receber os avisos dos alertas de preço.</span>
+      <span className="flex items-center gap-2"><MailWarning className="h-4 w-4 shrink-0" aria-hidden /><span>Confirme seu e-mail para receber os avisos dos alertas de preço.{import.meta.env.DEV && <span className="block text-xs text-amber-200/80">Modo demonstração: sem servidor de e-mail, o link de confirmação aparece no log do worker.</span>}</span></span>
       <button onClick={resend} disabled={pending} className="rounded-lg border border-amber-400/40 px-3 py-1.5 font-medium transition-colors hover:bg-amber-500/20 disabled:opacity-50">{pending ? 'Enviando…' : 'Reenviar link'}</button>
     </div>
   );

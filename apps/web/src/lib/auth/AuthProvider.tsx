@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { api, ApiError } from '../api';
+import { api } from '../api';
 import { userSchema, type User } from '../schemas';
 import { AuthContext, type AuthContextValue } from './context';
 
 const ME_KEY = ['me'] as const;
+const sessionResponse = z.object({ user: userSchema.nullable() });
 const authResponse = z.object({ user: userSchema }).passthrough(); // o corpo ainda traz `token` (legado); ignoramos
 
 // Versões antigas guardavam o token e o usuário no localStorage (exposto a XSS): limpa o que sobrou.
@@ -23,14 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const me = useQuery<User | null>({
     queryKey: ME_KEY,
-    queryFn: async () => {
-      try {
-        return await api('/api/auth/me', { schema: userSchema });
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 401) return null;
-        throw err;
-      }
-    },
+    // /session responde 200 também para visitante ({ user: null }): sem 401 vermelho no console a cada visita
+    queryFn: async () => (await api('/api/auth/session', { schema: sessionResponse })).user,
     staleTime: 5 * 60_000,
     retry: false,
   });

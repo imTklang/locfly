@@ -5,7 +5,7 @@ import { logger } from '../logger';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 import { emailRateLimit, loginRateLimit, registerRateLimit } from '../middleware/rateLimit';
 import { hashPassword, needsRehash, passwordProblem, verifyDummy, verifyPassword, PASSWORD_MAX } from '../auth/password';
-import { clearSessionCookie, createSession, hashToken, revokeAllSessions, revokeSession, setSessionCookie } from '../auth/sessions';
+import { clearSessionCookie, createSession, extractToken, hashToken, revokeAllSessions, revokeSession, setSessionCookie, validateSession } from '../auth/sessions';
 import { consumeAuthToken, createAuthToken } from '../auth/tokens';
 import { emailQueue } from '../queue/emailQueue';
 
@@ -73,6 +73,16 @@ router.post('/logout', requireAuth, async (req: AuthRequest, res: Response) => {
   if (req.sessionToken) await revokeSession(req.sessionToken);
   clearSessionCookie(res);
   res.status(204).send();
+});
+
+/**
+ * "Quem sou eu?" sem erro: 200 com o usuário, ou `{ user: null }` para visitante. O front usa esta rota ao carregar
+ * (um 401 aqui apareceria como erro vermelho no console de todo visitante); `/me` segue exigindo login.
+ */
+router.get('/session', async (req: Request, res: Response) => {
+  const found = extractToken(req);
+  const session = found ? await validateSession(found.token) : null;
+  res.json({ user: session ? publicUser(session.user) : null });
 });
 
 router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {

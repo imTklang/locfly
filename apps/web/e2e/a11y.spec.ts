@@ -44,3 +44,6 @@ test('painel (favoritos, alertas e conta)', async ({ page }) => {
   await scan(page, 'painel/conta');
 });
 test('status', async ({ page }) => { await mockApi(page); await page.goto('/status'); await expect(page.getByText('Operando').first()).toBeVisible(); await scan(page, 'status'); });
+test('termos e privacidade', async ({ page }) => { await mockApi(page); for (const p of ['/termos', '/privacidade']) { await page.goto(p); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await scan(page, p); } });
+test('página 404', async ({ page }) => { await mockApi(page); await page.goto('/nao-existe'); await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible(); await scan(page, '404'); });
+test('esqueci/redefinir/confirmar e-mail', async ({ page }) => { await mockApi(page); for (const p of ['/reset-password?token=x'.repeat(1), '/verify-email?token=abcdefghijklmnopqrstuvwxyz']) { await page.goto(p); await page.waitForTimeout(500); await scan(page, p); } });

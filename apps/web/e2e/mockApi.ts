@@ -31,6 +31,8 @@ export interface MockOptions {
   emailVerified?: boolean;
   /** intervalo entre fases da busca (o front faz polling a cada 1,5 s) */
   phaseEveryPolls?: number;
+  /** a busca nunca sai de PENDING (simula worker parado) */
+  stuckPending?: boolean;
 }
 
 export async function mockApi(page: Page, opts: MockOptions = {}) {
@@ -58,6 +60,7 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
     if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     const body = req.postData() ? JSON.parse(req.postData()!) : undefined;
 
+    if (p === '/api/auth/session') return json(route, 200, { user: state.loggedIn ? user() : null });
     if (p === '/api/auth/me' && m === 'GET') return state.loggedIn ? json(route, 200, user()) : json(route, 401, { error: 'Não autenticado' });
     if (p === '/api/auth/login') {
       if (body.password !== PASSWORD) return json(route, 401, { error: 'Credenciais inválidas' });
@@ -76,6 +79,10 @@ export async function mockApi(page: Page, opts: MockOptions = {}) {
     if (p === '/api/auth/resend-verification') return json(route, 202, { ok: true });
 
     if (p === '/api/searches' && m === 'POST') { state.searchBodies.push(body); state.polls = 0; return json(route, 202, { id: 's1', status: 'PENDING', reused: false }); }
+    if (p === '/api/searches/s1' && opts.stuckPending) {
+      const [first] = state.searchBodies.slice(-1) as Array<{ location: string; startDate: string; endDate: string }>;
+      return json(route, 200, { id: 's1', status: 'PENDING', createdAt: new Date().toISOString(), completedAt: null, location: first?.location, startDate: first?.startDate, endDate: first?.endDate, providers: [], offers: [] });
+    }
     if (p === '/api/searches/s1') {
       const phase = phases[Math.min(Math.floor(state.polls / (opts.phaseEveryPolls ?? 1)), phases.length - 1)]!;
       state.polls++;

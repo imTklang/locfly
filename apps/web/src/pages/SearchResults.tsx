@@ -5,7 +5,9 @@ import { useAuth } from '../lib/auth/useAuth';
 import { useSearchRun } from '../hooks/useSearch';
 import { useBookmarks, useToggleBookmark } from '../hooks/useBookmarks';
 import { useTitle } from '../hooks/useTitle';
-import { useToast, ToastContainer } from '../components/Toast';
+import { useStuck } from '../hooks/usePendingTooLong';
+import { ToastContainer } from '../components/Toast';
+import { useToast } from '../hooks/useToast';
 import { CarOfferCard } from '../components/CarOfferCard';
 import { SearchFilters } from '../components/SearchFilters';
 import { ProviderProgress } from '../components/ProviderProgress';
@@ -53,6 +55,8 @@ export default function SearchResults() {
 
   const offers = useMemo(() => view?.offers ?? [], [view?.offers]);
   const finished = view?.status === 'DONE' || view?.status === 'FAILED';
+  // ainda PENDING (nem começou a rodar) depois de 15 s: provavelmente não há worker processando a fila
+  const queueStuck = useStuck(view?.status === 'PENDING', 15_000);
   const filtered = useMemo(() => sortOffers(applyFilters(offers, filters), sort), [offers, filters, sort]);
   const days = parsed.success ? daysBetween(search.startDate, search.endDate) : 1;
   const bestId = useMemo(() => (filtered.length ? sortOffers(filtered, 'price-asc')[0]!.id : null), [filtered]);
@@ -123,6 +127,11 @@ export default function SearchResults() {
               </div>
             </div>
 
+            {queueStuck && (
+              <p role="alert" className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+                A busca ainda não começou. Se estiver rodando o projeto localmente, confira se o <strong>worker</strong> está no ar (<code>npm run dev:worker</code>).
+              </p>
+            )}
             <div className="mb-6"><ProviderProgress items={progress} /></div>
 
             {showFilters && <SearchFilters />}

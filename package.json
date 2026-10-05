@@ -16,7 +16,8 @@
     "db:generate": "npm run db:generate --workspace=packages/database",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "dev:worker": "npm run dev:worker --workspace=apps/api"
+    "dev:worker": "npm run dev:worker --workspace=apps/api",
+    "db:deploy": "npm run db:deploy --workspace=packages/database"
   },
   "engines": {
     "node": ">=22"

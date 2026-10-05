@@ -70,6 +70,10 @@ describe('Movida — loja e formulário', () => {
     expect(matchLoja(lojas, 'Rio de Janeiro')?.IATA).toBe('GIG');
     expect(matchLoja(lojas, 'RECIFE')?.IATA).toBe('REC');
   });
+  it('aceita o código IATA do aeroporto (GRU, GIG) sem diferenciar caixa', () => {
+    expect(matchLoja(lojas, 'GRU')?.NOME).toMatch(/GUARULHOS AEROPORTO/);
+    expect(matchLoja(lojas, 'gig')?.IATA).toBe('GIG');
+  });
   it('retorna undefined para cidade sem loja ou texto vazio', () => {
     expect(matchLoja(lojas, 'Cidade Inexistente')).toBeUndefined();
     expect(matchLoja(lojas, '  ')).toBeUndefined();

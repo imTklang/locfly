@@ -1,6 +1,6 @@
 import './instrument' // primeiro: carrega .env e inicializa o Sentry
 import { Worker } from 'bullmq'
-import { closeBrowser } from '@locfly/scrapers'
+import { closeBrowser, prewarmProviders } from '@locfly/scrapers'
 import { prisma } from './db'
 import { logger } from './logger'
 import { redisConnection } from './queue/connection'
@@ -68,6 +68,9 @@ async function shutdown(signal: string) {
 }
 process.on('SIGINT', () => void shutdown('SIGINT'))
 process.on('SIGTERM', () => void shutdown('SIGTERM'))
+
+// Aquecimento em segundo plano: a 1ª busca do usuário não paga os ~30 s da sessão anti-bot da Localiza.
+if (process.env.PREWARM !== 'false') void prewarmProviders()
 
 schedule()
   .then(() => logger.info({ searchConcurrency }, '[worker] pronto'))

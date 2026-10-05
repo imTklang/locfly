@@ -18,8 +18,13 @@ const Agencias = z.array(z.object({
   codigoPais: z.string().optional(),
   agencias: z.array(z.object({
     codigoLocaliza: z.string(),
+    codigoIata: z.string().nullish(),
     nome: z.string(),
     aeroporto: z.boolean(),
+    enderecos: z.array(z.object({
+      cidade: z.string().nullish(),
+      cidadeMetropolitana: z.string().nullish(),
+    }).passthrough()).default([]),
   }).passthrough()),
 }).passthrough());
 
@@ -56,10 +61,35 @@ export function mapCategory(nome: string): ScrapedOffer['category'] {
   return 'ECONOMICO'; // Compacto / Econômico
 }
 
-/** Prefere aeroporto; devolve undefined se a busca não achou agência. */
-export function pickAgencia(paises: z.infer<typeof Agencias>): Agencia | undefined {
+const normalize = (s: string | null | undefined) => (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Quão bem a agência corresponde ao que o usuário digitou (0 = só casou por estar no mesmo estado). */
+export function agenciaScore(a: Agencia, location: string): number {
+  const q = normalize(location);
+  if (!q) return 0;
+  const end = (a.enderecos ?? [])[0]; // defensivo: o Zod garante a lista, mas esta função é pública
+  const city = normalize(end?.cidade);
+  const metro = normalize(end?.cidadeMetropolitana);
+  const name = normalize(a.nome);
+  let score = 0;
+  if (normalize(a.codigoIata) === q) score = 100; // digitou o código do aeroporto (GRU)
+  else if (city === q) score = 100;
+  else if (metro === q) score = 60; // ex.: Guarulhos pertence à região metropolitana de São Paulo
+  else if (new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(name)) score = 50; // "Congonhas" no nome do aeroporto
+  else if (city.startsWith(q)) score = 30;
+  return score > 0 && a.aeroporto ? score + 10 : score; // empate: prefere aeroporto
+}
+
+/**
+ * Escolhe a agência mais relevante para o texto digitado. A API devolve todas as agências do estado quando o
+ * termo bate com o nome do estado (ex.: "São Paulo" listava Araçatuba primeiro), então ranqueamos por
+ * correspondência e descartamos quem só casou pelo estado.
+ */
+export function pickAgencia(paises: z.infer<typeof Agencias>, location: string): Agencia | undefined {
   const todas = paises.filter(p => !p.codigoPais || p.codigoPais === '0055').flatMap(p => p.agencias);
-  return todas.find(a => a.aeroporto) ?? todas[0];
+  const ranked = todas.map(a => ({ a, score: agenciaScore(a, location) })).filter(x => x.score > 0);
+  ranked.sort((x, y) => y.score - x.score); // estável: empate mantém a ordem da API
+  return ranked[0]?.a;
 }
 
 /** A API informa a diária SEM a taxa de serviço; somamos para comparar com as demais locadoras. */
@@ -173,7 +203,7 @@ async function fetchCotacao(session: Session, params: ScraperParams): Promise<Of
   if (raw.status === 403) throw new BlockedError('busca de agências bloqueada (403)');
   if (raw.status !== 200) throw new Error(`Agencias/localidade retornou HTTP ${raw.status}`);
 
-  const agencia = pickAgencia(Agencias.parse(raw.json));
+  const agencia = pickAgencia(Agencias.parse(raw.json), params.location);
   if (!agencia) throw new StoreNotFoundError(`nenhuma agência da Localiza encontrada para "${params.location}"`);
   log.info({ location: params.location, agencia: agencia.codigoLocaliza, nome: agencia.nome }, '[LOCALIZA] agência resolvida');
 
@@ -246,6 +276,11 @@ const FLEET: Omit<ScrapedOffer, 'source'>[] = [
   { provider: 'LOCALIZA', model: 'Audi A3 ou Similar', category: 'LUXO', price: 490.00, transmission: 'Automático', hasAC: true, seats: 5, deepLink: DEEP_LINK, imageUrl: 'https://www.localiza.com/brasil-site/geral/Frota/AUD3.png' },
   { provider: 'LOCALIZA', model: 'Renault Master ou Similar', category: 'VAN', price: 380.00, transmission: 'Manual', hasAC: true, seats: 14, deepLink: DEEP_LINK },
 ];
+
+/** Aquece a sessão (anti-bot) antecipadamente, para a primeira busca de um usuário não pagar os ~30 s. */
+export async function prewarmLocaliza(): Promise<void> {
+  await getSession();
+}
 
 export async function scrapeLocaliza(params: ScraperParams): Promise<ScrapedOffer[]> {
   try {

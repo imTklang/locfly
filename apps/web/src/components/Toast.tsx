@@ -1,10 +1,9 @@
-import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, Info, X } from 'lucide-react';
 
-type ToastType = 'success' | 'error' | 'info';
+export type ToastType = 'success' | 'error' | 'info';
 
-interface ToastItem {
+export interface ToastItem {
   id: number;
   message: string;
   type: ToastType;
@@ -15,24 +14,6 @@ const ICONS = {
   error: <XCircle className="h-4 w-4 text-red-400 shrink-0" />,
   info: <Info className="h-4 w-4 text-[#0070F3] shrink-0" />,
 };
-
-let counter = 0;
-
-export function useToast() {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-
-  const addToast = useCallback((message: string, type: ToastType = 'success') => {
-    const id = ++counter;
-    setToasts(prev => [...prev, { id, message, type }]);
-    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3000);
-  }, []);
-
-  const removeToast = useCallback((id: number) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
-  }, []);
-
-  return { toasts, addToast, removeToast };
-}
 
 interface ToastContainerProps {
   toasts: ToastItem[];

@@ -185,11 +185,12 @@ function App() {
           <p className="text-xs font-semibold uppercase tracking-widest text-white/60">Compare Localiza, Movida, Unidas e Foco em um só lugar</p>
         </div>
         <div className="flex w-[200%] animate-infinite-slider items-center">
-          {[...Array(2)].map((_, i) => (
-            <div key={i} className="flex w-1/2 justify-around items-center px-4">
-              <img src="/movida.png" alt="Movida" className="h-10 w-auto object-contain opacity-40 grayscale transition-all duration-500 hover:grayscale-0 hover:opacity-100 cursor-default" />
-              <img src="/unidas.png" alt="Unidas" className="h-10 w-auto object-contain opacity-40 grayscale transition-all duration-500 hover:grayscale-0 hover:opacity-100 cursor-default" />
-              <img src="/foco.png" alt="Foco" className="h-10 w-auto object-contain opacity-40 grayscale transition-all duration-500 hover:grayscale-0 hover:opacity-100 cursor-default" />
+          {[0, 1].map((i) => (
+            // a segunda cópia só existe para a rolagem infinita: escondida de leitores de tela
+            <div key={i} aria-hidden={i === 1} className="flex w-1/2 justify-around items-center px-4">
+              {['Localiza', 'Movida', 'Unidas', 'Foco'].map((name) => (
+                <span key={name} className="cursor-default text-3xl font-extrabold tracking-tight text-white/55 transition-colors duration-300 hover:text-white">{name}</span>
+              ))}
             </div>
           ))}
         </div>
@@ -200,7 +201,7 @@ function App() {
         <div className="mx-auto max-w-7xl">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Inteligência que joga <span className="text-brand-blue">a seu favor</span></h2>
-            <p className="text-white/50 max-w-2xl mx-auto">Nossa tecnologia varre o mercado para garantir que você não pague um centavo a mais do que o necessário.</p>
+            <p className="text-white/50 max-w-2xl mx-auto">Compare as quatro locadoras de uma vez, veja o total do período e acompanhe quando o preço cair.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-[2rem] bg-gradient-to-b from-white/[0.05] to-transparent border border-white/5 p-8 transition-all hover:bg-white/[0.08] hover:border-white/10">
@@ -260,8 +261,8 @@ function App() {
             <div>
               <h4 className="text-sm font-semibold text-white mb-6 tracking-wider">LEGAL</h4>
               <ul className="flex flex-col gap-4 text-sm text-white/50 mb-8">
-                <li><a href="#" className="hover:text-brand-blue transition-colors">Termos de Uso</a></li>
-                <li><a href="#" className="hover:text-brand-blue transition-colors">Privacidade</a></li>
+                <li><Link to="/termos" className="hover:text-brand-blue transition-colors">Termos de Uso</Link></li>
+                <li><Link to="/privacidade" className="hover:text-brand-blue transition-colors">Privacidade</Link></li>
               </ul>
             </div>
           </div>

@@ -240,4 +240,61 @@ test('sem a API no ar, as telas explicam o problema em vez de quebrar', async ({
   await expect(page.getByRole('alert')).toContainText('Não foi possível conectar ao servidor');
 });
 
+test.describe('robustez', () => {
+  test('visitante não gera nenhum erro no console (checagem de sessão responde 200)', async ({ page }) => {
+    await mockApi(page);
+    const errors: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    for (const path of ['/', '/login', '/status', '/termos', '/privacidade']) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('termos e privacidade existem (sem link morto no rodapé)', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Termos de Uso' }).click();
+    await expect(page.getByRole('heading', { name: 'Termos de Uso' })).toBeVisible();
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Privacidade' }).click();
+    await expect(page.getByRole('heading', { name: 'Privacidade' })).toBeVisible();
+    await expect(page.getByText('apagamos seus dados pessoais')).toBeVisible();
+  });
+
+  test('rota inexistente mostra a 404 com caminho de volta', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/isso-nao-existe');
+    await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible();
+    await expect(page).toHaveTitle(/Página não encontrada/);
+    await page.getByRole('link', { name: /Voltar para o início/ }).click();
+    await expect(page).toHaveURL('/');
+  });
+
+  test('busca que não sai da fila avisa (worker parado) depois de 15 s', async ({ page }) => {
+    await page.clock.install();
+    await mockApi(page, { stuckPending: true });
+    const firstPoll = page.waitForResponse((r) => r.url().includes('/api/searches/s1'));
+    await page.goto(searchUrl());
+    await firstPoll; // o aviso só conta o tempo depois que a página soube que a busca está PENDING
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Consultando locadoras…');
+    await expect(page.getByText('A busca ainda não começou')).toBeHidden();
+    await page.waitForTimeout(300);
+    await page.clock.fastForward(16_000);
+    await expect(page.getByText('A busca ainda não começou')).toBeVisible();
+    await expect(page.getByText('npm run dev:worker')).toBeVisible();
+  });
+
+  test('caso o servidor caia no meio da busca, a tela explica e oferece tentar de novo', async ({ page }) => {
+    await page.route('http://localhost:4000/**', (r) => r.request().method() === 'OPTIONS'
+      ? r.fulfill({ status: 204, headers: { 'access-control-allow-origin': 'http://localhost:5173', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET,POST,DELETE,OPTIONS' } })
+      : r.abort());
+    await page.goto(searchUrl());
+    await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível conectar ao servidor' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  });
+});
+
 void OFFERS;

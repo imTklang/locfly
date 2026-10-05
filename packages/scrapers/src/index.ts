@@ -1,7 +1,7 @@
 import { ScraperParams, ScrapedOffer, ScraperResult, ProviderAdapter, statusFromOffers } from './types';
-import { scrapeLocaliza } from './scrapers/localiza';
+import { scrapeLocaliza, prewarmLocaliza } from './scrapers/localiza';
 import { scrapeMovida } from './scrapers/movida';
-import { scrapeUnidas } from './scrapers/unidas';
+import { scrapeUnidas, prewarmUnidas } from './scrapers/unidas';
 import { scrapeFoco } from './scrapers/foco';
 import { closeBrowser } from './browser';
 import { logger as log, reportError } from './logger';
@@ -15,6 +15,14 @@ const ADAPTERS: ProviderAdapter[] = [
   { provider: 'FOCO', quote: scrapeFoco },
   { provider: 'LOCALIZA', quote: scrapeLocaliza },
 ];
+
+/** Prepara em segundo plano o que deixa a 1ª busca lenta (sessão da Localiza, chave da Unidas). Nunca lança. */
+export async function prewarmProviders(): Promise<void> {
+  const t0 = Date.now();
+  const results = await Promise.allSettled([prewarmLocaliza(), prewarmUnidas()]);
+  const failed = results.filter((r) => r.status === 'rejected').length;
+  log.info({ ms: Date.now() - t0, failed }, '[scrapers] pré-aquecimento concluído');
+}
 
 export interface RunScrapersOptions {
   /** tempo máximo por locadora (padrão 120s — a 1ª busca da Localiza aquece a sessão em ~30s) */

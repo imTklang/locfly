@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Zap, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTitle } from '../hooks/useTitle';
 
 export default function NotFound() {
+  useTitle('Página não encontrada');
   return (
     <div className="min-h-screen bg-[#050505] text-[#FAFAFA] flex flex-col items-center justify-center px-4 text-center">
       <motion.div
@@ -17,9 +19,9 @@ export default function NotFound() {
           <span className="text-2xl font-bold text-white/90">LocFly</span>
         </Link>
 
-        <p className="text-8xl font-black text-white/5 select-none mb-4">404</p>
+        <p className="text-8xl font-black text-white/40 select-none mb-4" aria-hidden="true">404</p>
         <h1 className="text-3xl font-bold mb-3">Página não encontrada</h1>
-        <p className="text-white/40 mb-10 max-w-sm">Esta rota não existe. Talvez você tenha digitado o endereço errado ou a página foi movida.</p>
+        <p className="text-white/70 mb-10 max-w-sm">Esta rota não existe. Talvez você tenha digitado o endereço errado ou a página foi movida.</p>
 
         <Link
           to="/"

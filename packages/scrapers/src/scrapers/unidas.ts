@@ -198,6 +198,11 @@ async function fetchQuotation(params: ScraperParams): Promise<Availability[]> {
 
 // ── Main export ────────────────────────────────────────────────────────────
 
+/** Obtém a apikey antecipadamente (a 1ª busca deixa de pagar o bootstrap pelo browser). */
+export async function prewarmUnidas(): Promise<void> {
+  await getApiKey();
+}
+
 export async function scrapeUnidas(params: ScraperParams): Promise<ScrapedOffer[]> {
   let raw: Availability[] = [];
   try {

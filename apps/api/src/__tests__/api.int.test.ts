@@ -76,6 +76,18 @@ describe('cadastro e sessão', () => {
     expect(dup.status).toBe(409);
   });
 
+  it('/session responde 200 para visitante (user: null) e para logado, sem 401 no console do navegador', async () => {
+    const anon = await call('/api/auth/session');
+    expect(anon.status).toBe(200);
+    expect(anon.body).toEqual({ user: null });
+    expect((await call('/api/auth/session', { bearer: 'lixo' })).body).toEqual({ user: null }); // token inválido também não é erro
+
+    const u = await register('sessao');
+    const me = await call('/api/auth/session', { cookie: u.cookie! });
+    expect(me.body.user).toMatchObject({ email: u.email, emailVerified: false });
+    expect(me.body.user.passwordHash).toBeUndefined();
+  });
+
   it('logout encerra a sessão de verdade (o token deixa de valer) e limpa o cookie', async () => {
     const u = await register('logout');
     const out = await call('/api/auth/logout', { method: 'POST', cookie: u.cookie! });

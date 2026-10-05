@@ -69,6 +69,8 @@ export function isPublicGroup(groupName: string): boolean {
 export function matchLoja(lojas: Loja[], location: string): Loja | undefined {
   const q = normalize(location);
   if (!q) return undefined;
+  const byIata = lojas.filter(l => normalize(l.IATA) === q); // digitou o código do aeroporto (GRU)
+  if (byIata.length) return byIata.find(l => l.AEROPORTO === '1') ?? byIata[0];
   const byCity = lojas.filter(l => normalize(l.CIDADE ?? '') === q);
   const byName = lojas.filter(l => normalize(l.NOME).includes(q));
   const pool = byCity.length ? byCity : byName;
