@@ -1,0 +1,2453 @@
+{
+ "generatedAt": "2026-10-05T21:59:56.989Z",
+ "cities": [
+  {
+   "name": "Água Boa",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Alagoinhas",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Alegrete",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Alfenas",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Almenara",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Alta Floresta",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Altamira",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Americana",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Amparo",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Anápolis",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Angra dos Reis",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Aracaju",
+   "uf": "SE",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Araçatuba",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Araguaína",
+   "uf": "TO",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Araguari",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Arapiraca",
+   "uf": "AL",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Araraquara",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Araras",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Araxá",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Arcos",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Ariquemes",
+   "uf": "RO",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Armação dos Búzios",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Assis",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Atibaia",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Avaré",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Balneário Camboriú",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Balsas",
+   "uf": "MA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Barbacena",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Barra do Garcas",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Barreiras",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Barretos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Barueri",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Batatais",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Bauru",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Bayeux",
+   "uf": "PB",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Bebedouro",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Belém",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Belo Horizonte",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Betim",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Birigui",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Blumenau",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Boa Vista",
+   "uf": "RR",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Bom Jesus da Lapa",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Bonito",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Botucatu",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Bragança Paulista",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Brasília",
+   "uf": "DF",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Brusque",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cabedelo",
+   "uf": "PB",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cabo Frio",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Caçador",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cáceres",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Caldas Novas",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Camaçari",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Campina Grande",
+   "uf": "PB",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Campinas",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Campo Grande",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Campos do Jordao",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Campos dos Goytacazes",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Canoas",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Cariacica",
+   "uf": "ES",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cascavel",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Catanduva",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Caxias do Sul",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Chapecó",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Concórdia",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Confins",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Contagem",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Corumbá",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cotia",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Criciúma",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Cruz",
+   "uf": "CE",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cruz Alta",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cruzeiro",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Cuiabá",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Cuiabá, Várzea Grande",
+   "uf": "MT",
+   "providers": [
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Curitiba",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Diadema",
+   "uf": "SP",
+   "providers": [
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Divinópolis",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Duque de Caxias",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Eunápolis",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Feira de Santana",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Florianópolis",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Formosa",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Fortaleza",
+   "uf": "CE",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Foz do Iguaçu",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Franca",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Goiânia",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Governador Valadares",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Guarapuava",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Guaratinguetá",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Guarulhos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Guaxupé",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Ilhéus",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Imperatriz",
+   "uf": "MA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Indaiatuba",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Ipatinga",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Itaboraí",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Itaituba",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Itajaí",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Itaperuna",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Jacareí",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Jaguariúna",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Jaguaruna",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "João Pessoa",
+   "uf": "PB",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Joinville",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Juazeiro do Norte",
+   "uf": "CE",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Juiz de Fora",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Jundiaí",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Lagoa Santa",
+   "uf": "MG",
+   "providers": [
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Lauro de Freitas",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Limeira",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Londrina",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Lucas do Rio Verde",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Macaé",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Macapá",
+   "uf": "AP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Maceió",
+   "uf": "AL",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Manaus",
+   "uf": "AM",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Marabá",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Marília",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Maringá",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Matão",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Mogi das Cruzes",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Mogi Guaçu",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Montes Claros",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Mossoró",
+   "uf": "RN",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Muriaé",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Natal",
+   "uf": "RN",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Navegantes",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Niterói",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Nova Friburgo",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Nova Iguaçu",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Nova Lima",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Novo Hamburgo",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Olinda",
+   "uf": "PE",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Osasco",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Palmas",
+   "uf": "TO",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Pará de Minas",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Paracatu",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Parauapebas",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Passo Fundo",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Pato Branco",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Pedro Leopoldo",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Pelotas",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Petrolina",
+   "uf": "PE",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Petrópolis",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Pinhais",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Piracicaba",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Pirapora",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Ponta Grossa",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Porto Alegre",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Porto Seguro",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Porto Velho",
+   "uf": "RO",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Pouso Alegre",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Presidente Prudente",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Recife",
+   "uf": "PE",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Resende",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Ribeirão Preto",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Rio Branco",
+   "uf": "AC",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Rio Claro",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Rio das Ostras",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Rio de Janeiro",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Rio Largo",
+   "uf": "AL",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Rio Novo",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Rio Verde",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Rondonópolis",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Salvador",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Santa Cruz do Sul",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Santa Maria",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Santana do Paraíso",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Santarém",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Santo André",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Santos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Bernardo do Campo",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Caetano do Sul",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Carlos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Gonçalo",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Gonçalo do Amarante",
+   "uf": "RN",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São José",
+   "uf": "SC",
+   "providers": [
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São José do Rio Pardo",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "São José do Rio Preto",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São José dos Campos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São José dos Pinhais",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Luís",
+   "uf": "MA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Luís de Montes Belos",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "São Paulo",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "São Roque",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "São Vicente",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Serra",
+   "uf": "ES",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Sete Lagoas",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Sinop",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Sorocaba",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Suzano",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Taboão da Serra",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Tangará da Serra",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Taubaté",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Teixeira de Freitas",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Teresina",
+   "uf": "PI",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Três Lagoas",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Tucuruí",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "name": "Uberaba",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Uberlândia",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Valinhos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Varginha",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Várzea Grande",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Vila Velha",
+   "uf": "ES",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS"
+   ]
+  },
+  {
+   "name": "Vitória",
+   "uf": "ES",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Vitória da Conquista",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  },
+  {
+   "name": "Volta Redonda",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "MOVIDA"
+   ]
+  }
+ ],
+ "airports": [
+  {
+   "iata": "AFL",
+   "name": "Aeroporto Alta Floresta",
+   "city": "Alta Floresta",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "AJU",
+   "name": "Aeroporto de Aracaju",
+   "city": "Aracaju",
+   "uf": "SE",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "ARU",
+   "name": "Aeroporto de Araçatuba",
+   "city": "Aracatuba",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "ATM",
+   "name": "Aeroporto de Altamira",
+   "city": "Altamira",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "BEL",
+   "name": "Aeroporto de Belém",
+   "city": "Belém",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "BPS",
+   "name": "Aeroporto de Porto Seguro",
+   "city": "Porto Seguro",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "BRA",
+   "name": "Aeroporto de Barreiras",
+   "city": "Barreiras",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "BSB",
+   "name": "Aeroporto de Brasília",
+   "city": "Brasília",
+   "uf": "DF",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "BVB",
+   "name": "Aeroporto de Boa Vista",
+   "city": "Boa Vista",
+   "uf": "RR",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "BYO",
+   "name": "Aeroporto de Bonito",
+   "city": "Bonito",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "CAC",
+   "name": "Aeroporto Cascavel",
+   "city": "Cascavel",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "CGB",
+   "name": "Aeroporto de Cuiabá",
+   "city": "Várzea Grande",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CGH",
+   "name": "Aeroporto de Congonhas",
+   "city": "São Paulo",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CGR",
+   "name": "Aeroporto de Campo Grande",
+   "city": "Campo Grande",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CKS",
+   "name": "Aeroporto de Carajás",
+   "city": "Parauapebas",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CLV",
+   "name": "Aeroporto de Caldas Novas",
+   "city": "Caldas Novas",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "CMG",
+   "name": "Aeroporto Corumba",
+   "city": "Corumbá",
+   "uf": "MS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "CNF",
+   "name": "Aeroporto de Confins",
+   "city": "Belo Horizonte",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CPV",
+   "name": "Aeroporto de Campina Grande",
+   "city": "Campina Grande",
+   "uf": "PB",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CWB",
+   "name": "Aeroporto de Curitiba",
+   "city": "São José dos Pinhais",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "CXJ",
+   "name": "Aeroporto de Caxias do Sul",
+   "city": "Caxias do Sul",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "FLN",
+   "name": "Aeroporto de Florianópolis",
+   "city": "Florianópolis",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "FOR",
+   "name": "Aeroporto de Fortaleza",
+   "city": "Fortaleza",
+   "uf": "CE",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "GIG",
+   "name": "Aeroporto do Galeão",
+   "city": "Rio de Janeiro",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "GRU",
+   "name": "Aeroporto de Guarulhos",
+   "city": "Guarulhos",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "GVR",
+   "name": "Aeroporto Governador Valadares",
+   "city": "Governador Valadares",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "GYN",
+   "name": "Aeroporto de Goiânia",
+   "city": "Goiânia",
+   "uf": "GO",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "IGU",
+   "name": "Aeroporto de Foz do Iguaçu",
+   "city": "Foz do Iguaçu",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "IMP",
+   "name": "Aeroporto de Imperatriz",
+   "city": "Imperatriz",
+   "uf": "MA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "IOS",
+   "name": "Aeroporto de Ilhéus",
+   "city": "Ilhéus",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "ITB",
+   "name": "Aeroporto Itaituba",
+   "city": "Itaituba",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "IZA",
+   "name": "Aeroporto de Rio Novo",
+   "city": "Rio Novo",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "JDO",
+   "name": "Aeroporto de Juazeiro do Norte",
+   "city": "Juazeiro do Norte",
+   "uf": "CE",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "JHF",
+   "name": "Aeroporto Executivo Catarina",
+   "city": "São Roque",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "JJD",
+   "name": "Aeroporto de Jericoacoara",
+   "city": "Cruz",
+   "uf": "CE",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "JJG",
+   "name": "Aeroporto de Tubarão",
+   "city": "Jaguaruna",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "JOI",
+   "name": "Aeroporto de Joinville",
+   "city": "Joinville",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "JPA",
+   "name": "Aeroporto de João Pessoa",
+   "city": "João Pessoa",
+   "uf": "PB",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "LDB",
+   "name": "Aeroporto de Londrina",
+   "city": "Londrina",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "MAB",
+   "name": "Aeroporto de Marabá",
+   "city": "Marabá",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "MAO",
+   "name": "Aeroporto de Manaus",
+   "city": "Manaus",
+   "uf": "AM",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "MCP",
+   "name": "Aeroporto de Macapá",
+   "city": "Macapá",
+   "uf": "AP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "MCZ",
+   "name": "Aeroporto de Maceió",
+   "city": "Maceió",
+   "uf": "AL",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "MGF",
+   "name": "Aeroporto de Maringá",
+   "city": "Maringá",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "MOC",
+   "name": "Aeroporto de Montes Claros",
+   "city": "Montes Claros",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "NAT",
+   "name": "Aeroporto de Natal",
+   "city": "São Gonçalo do Amarante",
+   "uf": "RN",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "NVT",
+   "name": "Aeroporto de Navegantes",
+   "city": "Navegantes",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "OPS",
+   "name": "Aeroporto de Sinop",
+   "city": "Sinop",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "PET",
+   "name": "Aeroporto de Pelotas",
+   "city": "Pelotas",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "PFB",
+   "name": "Aeroporto de Passo Fundo",
+   "city": "Passo Fundo",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "PMW",
+   "name": "Aeroporto de Palmas",
+   "city": "Palmas",
+   "uf": "TO",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "PNZ",
+   "name": "Aeroporto de Petrolina",
+   "city": "Petrolina",
+   "uf": "PE",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "POA",
+   "name": "Aeroporto de Porto Alegre",
+   "city": "Porto Alegre",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "PPB",
+   "name": "Aeroporto de Presidente Prudente",
+   "city": "Presidente Prudente",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "PTO",
+   "name": "Aeroporto Pato Branco",
+   "city": "Pato Branco",
+   "uf": "PR",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "PVH",
+   "name": "Aeroporto de Porto Velho",
+   "city": "Porto Velho",
+   "uf": "RO",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "RAO",
+   "name": "Aeroporto de Ribeirão Preto",
+   "city": "Ribeirão Preto",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "RBR",
+   "name": "Aeroporto de Rio Branco",
+   "city": "Rio Branco",
+   "uf": "AC",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "REC",
+   "name": "Aeroporto de Recife",
+   "city": "Recife",
+   "uf": "PE",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "RIA",
+   "name": "Aeroporto de Santa Maria",
+   "city": "Santa Maria",
+   "uf": "RS",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "ROO",
+   "name": "Aeroporto de Rondonópolis",
+   "city": "Rondonópolis",
+   "uf": "MT",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "SDU",
+   "name": "Aeroporto Santos Dumont",
+   "city": "Rio de Janeiro",
+   "uf": "RJ",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "SJP",
+   "name": "Aeroporto de São José do Rio Preto",
+   "city": "São José do Rio Preto",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "SLZ",
+   "name": "Aeroporto de São Luís",
+   "city": "São Luís",
+   "uf": "MA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "SNP",
+   "name": "Aeroporto de Ipatinga",
+   "city": "Santana do Paraiso",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "SSA",
+   "name": "Aeroporto de Salvador",
+   "city": "Lauro de Freitas",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "STM",
+   "name": "Aeroporto Santarem",
+   "city": "Santarém",
+   "uf": "PA",
+   "providers": [
+    "LOCALIZA"
+   ]
+  },
+  {
+   "iata": "THE",
+   "name": "Aeroporto de Teresina",
+   "city": "Teresina",
+   "uf": "PI",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "UBA",
+   "name": "Aeroporto de Uberaba",
+   "city": "Uberaba",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "UDI",
+   "name": "Aeroporto de Uberlândia",
+   "city": "Uberlândia",
+   "uf": "MG",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "VCP",
+   "name": "Aeroporto de Campinas",
+   "city": "Campinas",
+   "uf": "SP",
+   "providers": [
+    "LOCALIZA",
+    "UNIDAS",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "VDC",
+   "name": "Aeroporto de Vitória da Conquista",
+   "city": "Vitória da Conquista",
+   "uf": "BA",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "VIX",
+   "name": "Aeroporto de Vitória",
+   "city": "Vitória",
+   "uf": "ES",
+   "providers": [
+    "LOCALIZA",
+    "FOCO",
+    "MOVIDA"
+   ]
+  },
+  {
+   "iata": "XAP",
+   "name": "Aeroporto Chapeco",
+   "city": "Chapecó",
+   "uf": "SC",
+   "providers": [
+    "LOCALIZA",
+    "MOVIDA"
+   ]
+  }
+ ]
+}

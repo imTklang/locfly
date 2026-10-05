@@ -109,6 +109,13 @@ export function matchDepot(depots: Depot[], location: string): Depot | undefined
   );
 }
 
+/** Todos os depósitos da Foco (para montar o catálogo de cidades). */
+export async function listFocoDepots(): Promise<Array<{ title: string; city: string; uf: string }>> {
+  const depots = z.array(z.object({ title: z.string(), city: z.string().nullish(), UF: z.string().nullish(), stopsell: z.boolean().nullish() }).passthrough())
+    .parse(await (await httpGet(`${SITE}/api/depots`, 'application/json')).json());
+  return depots.filter((d) => !d.stopsell).map((d) => ({ title: d.title, city: (d.city ?? '').trim(), uf: (d.UF ?? '').trim() }));
+}
+
 /** Resolve a loja (`coral_code`) pela lista pública de depósitos da Foco. */
 async function resolveStore(location: string): Promise<{ code: string; title: string }> {
   const depots = Depots.parse(await (await httpGet(`${SITE}/api/depots`, 'application/json')).json());

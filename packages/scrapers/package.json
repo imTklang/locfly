@@ -11,7 +11,8 @@
     "test:foco": "tsx src/scrapers/foco.ts",
     "test:all": "tsx src/index.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "locations:build": "tsx src/tools/build-locations.ts"
   },
   "dependencies": {
     "@locfly/shared": "*",

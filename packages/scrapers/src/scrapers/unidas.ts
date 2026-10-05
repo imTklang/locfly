@@ -149,15 +149,25 @@ class HttpStatusError extends Error {
   constructor(public status: number, url: string) { super(`HTTP ${status} em ${url}`); }
 }
 
-async function apiFetch(path: string, init: RequestInit = {}): Promise<unknown> {
+/** Esperas antes de repetir uma chamada que a Unidas respondeu com 5xx (costuma ser passageiro). */
+const RETRY_DELAYS_MS = [400, 1_200];
+
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<unknown> {
   const doFetch = async (apikey: string) => {
-    const res = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers: { apikey, accept: 'application/json', 'content-type': 'application/json', ...init.headers },
-      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
-    });
-    if (!res.ok) throw new HttpStatusError(res.status, path.split('?')[0]);
-    return res.json();
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        headers: { apikey, accept: 'application/json', 'content-type': 'application/json', ...init.headers },
+        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      });
+      if (res.status >= 500 && attempt < RETRY_DELAYS_MS.length) {
+        log.warn({ status: res.status, path: path.split('?')[0], attempt: attempt + 1 }, '[UNIDAS] erro do servidor — tentando de novo');
+        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+        continue;
+      }
+      if (!res.ok) throw new HttpStatusError(res.status, path.split('?')[0]);
+      return res.json();
+    }
   };
 
   try {
@@ -169,6 +179,17 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<unknown> 
     }
     throw err;
   }
+}
+
+/** Lojas da Unidas que casam com cada termo (para montar o catálogo de cidades). */
+export async function listUnidasStores(queries: string[]): Promise<Array<{ code: string; name: string; city: string; uf: string; airport: boolean }>> {
+  const out = new Map<string, { code: string; name: string; city: string; uf: string; airport: boolean }>();
+  for (const q of queries) {
+    const res = await apiFetch(`/stores/details?keyWord=${encodeURIComponent(q)}&storeType=0`);
+    const parsed = z.object({ data: z.array(z.object({ storeCode: z.string(), description: z.string(), storeType: z.number(), city: z.string().nullish(), state: z.string().nullish() }).passthrough()).nullish() }).passthrough().safeParse(res);
+    for (const s of parsed.success ? (parsed.data.data ?? []) : []) out.set(s.storeCode, { code: s.storeCode, name: s.description, city: (s.city ?? '').trim(), uf: (s.state ?? '').trim(), airport: s.storeType === 1 });
+  }
+  return [...out.values()];
 }
 
 /** Resolve o código da loja pela busca da própria Unidas; prefere aeroporto (storeType 1). */

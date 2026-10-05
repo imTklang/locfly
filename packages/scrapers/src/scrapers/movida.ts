@@ -23,6 +23,7 @@ const Loja = z.object({
   NOME: z.string(),
   IATA: z.string(),
   AEROPORTO: z.string(),
+  ESTADO: z.string().nullish(),
   CIDADE: z.string().nullish(),
   LATITUDE: z.string().nullish(),
   LONGITUDE: z.string().nullish(),
@@ -180,6 +181,19 @@ async function resetContext(): Promise<void> {
   const ctx = sharedContext;
   sharedContext = null;
   await ctx?.then(c => c.close()).catch(() => {});
+}
+
+/** Todas as lojas da Movida (lista embutida na página do itinerário) — para montar o catálogo de cidades. */
+export async function listMovidaStores(): Promise<Loja[]> {
+  const context = await getContext();
+  const page = await context.newPage();
+  try {
+    await page.goto(ITINERARY_URL, { waitUntil: 'domcontentloaded', timeout: 40_000 });
+    await page.waitForFunction(() => Array.isArray((window as unknown as { lojas?: unknown }).lojas), undefined, { timeout: 25_000 });
+    return Lojas.parse(await page.evaluate(() => (window as unknown as { lojas: unknown }).lojas));
+  } finally {
+    await page.close().catch(() => {});
+  }
 }
 
 async function fetchEscolhaHtml(params: ScraperParams): Promise<string> {

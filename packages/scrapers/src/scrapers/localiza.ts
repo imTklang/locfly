@@ -25,6 +25,7 @@ const Agencias = z.array(z.object({
     enderecos: z.array(z.object({
       cidade: z.string().nullish(),
       cidadeMetropolitana: z.string().nullish(),
+      uf: z.string().nullish(),
     }).passthrough()).default([]),
   }).passthrough()),
 }).passthrough());
@@ -81,13 +82,18 @@ export function agenciaScore(a: Agencia, location: string): number {
   return score > 0 && a.aeroporto ? score + 10 : score; // empate: prefere aeroporto
 }
 
+/** Agências do Brasil de uma resposta de busca. */
+function pickBrasil(paises: z.infer<typeof Agencias>): Agencia[] {
+  return paises.filter(p => !p.codigoPais || p.codigoPais === '0055').flatMap(p => p.agencias);
+}
+
 /**
  * Escolhe a agência mais relevante para o texto digitado. A API devolve todas as agências do estado quando o
  * termo bate com o nome do estado (ex.: "São Paulo" listava Araçatuba primeiro), então ranqueamos por
  * correspondência e descartamos quem só casou pelo estado.
  */
 export function pickAgencia(paises: z.infer<typeof Agencias>, location: string): Agencia | undefined {
-  const todas = paises.filter(p => !p.codigoPais || p.codigoPais === '0055').flatMap(p => p.agencias);
+  const todas = pickBrasil(paises);
   const ranked = todas.map(a => ({ a, score: agenciaScore(a, location) })).filter(x => x.score > 0);
   ranked.sort((x, y) => y.score - x.score); // estável: empate mantém a ordem da API
   return ranked[0]?.a;
@@ -122,7 +128,7 @@ class BlockedError extends Error {}
 // A API fica atrás de um sensor anti-bot (Akamai): sem interação humana na página, a cotação devolve 403.
 // Uma interação mínima com o formulário valida a sessão; depois disso, as buscas são só `fetch` de dentro da página.
 
-interface Session { context: BrowserContext; page: Page }
+export interface Session { context: BrowserContext; page: Page }
 let sessionPromise: Promise<Session> | null = null;
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -173,7 +179,7 @@ async function warmUp(): Promise<Session> {
   }
 }
 
-function getSession(): Promise<Session> {
+export function getSession(): Promise<Session> {
   if (!sessionPromise) {
     const p = warmUp();
     p.catch(() => { if (sessionPromise === p) sessionPromise = null; });
@@ -189,6 +195,22 @@ async function resetSession(): Promise<void> {
 }
 
 // ── Coleta ─────────────────────────────────────────────────────────────────
+
+/** Agências da Localiza que casam com cada termo (para montar o catálogo de cidades). */
+export async function listLocalizaAgencias(queries: string[]): Promise<Agencia[]> {
+  const session = await getSession();
+  const out = new Map<string, Agencia>();
+  for (const q of queries) {
+    const res = await session.page.evaluate(async (a: { api: string; q: string }) => {
+      const seg = (document.cookie.match(/(?:^|; )User-Segment=([^;]+)/) || [])[1] ?? crypto.randomUUID();
+      const r = await fetch(`${a.api}/Agencias/localidade/${encodeURIComponent(a.q)}`, { credentials: 'include', headers: { 'x-platform-id': 'desktop', 'user-segment': seg } });
+      return { ok: r.ok, json: r.ok ? await r.json().catch(() => null) : null };
+    }, { api: API, q });
+    const parsed = res.ok ? Agencias.safeParse(res.json) : null;
+    if (parsed?.success) for (const a of pickBrasil(parsed.data)) out.set(a.codigoLocaliza, a);
+  }
+  return [...out.values()];
+}
 
 async function fetchCotacao(session: Session, params: ScraperParams): Promise<Oferta[]> {
   // Atenção: sem funções auxiliares nomeadas aqui dentro — o esbuild (tsx) injeta `__name`, que não existe na página.

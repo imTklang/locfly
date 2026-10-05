@@ -62,3 +62,5 @@ export interface SearchResponse {
   providers: Provider[];
   cachedAt?: string;
 }
+
+export * from './locations';
