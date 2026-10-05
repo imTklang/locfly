@@ -1,3 +1,5 @@
+/// <reference lib="dom" /> // `page.evaluate` roda no navegador: usa document/window/fetch
+
 import { z } from 'zod';
 import type { BrowserContext, Page } from 'playwright';
 import { ScraperParams, ScrapedOffer } from '../types';

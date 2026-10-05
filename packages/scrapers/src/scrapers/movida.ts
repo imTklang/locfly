@@ -1,3 +1,5 @@
+/// <reference lib="dom" /> // `page.evaluate` roda no navegador: usa document/window/fetch
+
 import * as cheerio from 'cheerio';
 import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
