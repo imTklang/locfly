@@ -111,6 +111,21 @@ cada locadora assim que ela termina.
 | `POST /api/auth/forgot-password` · `reset-password` | recuperação de senha |
 | `POST /api/auth/change-password` | troca de senha (mantém só a sessão atual) |
 
+## Canário (saúde dos scrapers)
+
+Sites de locadoras mudam sem aviso, e um scraper quebrado costuma falhar em silêncio (devolve pouco, lixo ou só a frota
+estimada). O canário faz uma busca real por locadora numa rota fixa (padrão: Guarulhos, retirada em +21 dias, 3 dias) e
+reprova quando: não há cotação real, há menos de 3 ofertas reais, algum preço sai de R$ 20–3.000, os preços são todos
+iguais, todas as ofertas caem na mesma categoria ou falta o nome do modelo.
+
+```bash
+npm run canary -w api      # roda agora; imprime um resumo e sai com código 1 se alguma locadora falhou
+```
+
+O worker também o roda a cada 6 h, grava o resultado (`CanaryRun`), registra erro no log (e no Sentry, se houver DSN) e
+expõe `GET /api/status/providers`: última verificação por locadora e taxa de sucesso em 7 dias. A rota pode ser trocada
+com `CANARY_LOCATION`.
+
 ## Qualidade dos dados
 
 Toda oferta tem `source: 'live' | 'estimated'`. `live` é cotação real do site da locadora; `estimated` é frota de

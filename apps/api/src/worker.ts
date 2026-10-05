@@ -12,6 +12,7 @@ import { deleteExpiredSessions } from './auth/sessions'
 import { deleteExpiredAuthTokens } from './auth/tokens'
 import { config } from './config'
 import { cleanupOldSearches, executeSearch } from './search/service'
+import { deleteOldCanaryRuns, runCanary } from './canary/run'
 
 /**
  * Processo de background: roda as buscas (scrapers/browsers), os alertas, os e-mails e a limpeza.
@@ -31,8 +32,12 @@ const alertWorker = new Worker(
   ALERT_QUEUE,
   async (job) => {
     if (job.name === 'cleanup') {
-      const [searches, sessions, tokens] = await Promise.all([cleanupOldSearches(), deleteExpiredSessions(), deleteExpiredAuthTokens()])
-      logger.info({ searches, sessions, tokens }, '[cleanup] registros antigos removidos')
+      const [searches, sessions, tokens, canary] = await Promise.all([cleanupOldSearches(), deleteExpiredSessions(), deleteExpiredAuthTokens(), deleteOldCanaryRuns()])
+      logger.info({ searches, sessions, tokens, canary }, '[cleanup] registros antigos removidos')
+      return
+    }
+    if (job.name === 'canary') {
+      await runCanary()
       return
     }
     await checkAlerts(job)
@@ -51,7 +56,8 @@ for (const w of workers) {
 async function schedule() {
   await alertQueue.add('check-alerts', {}, { repeat: { pattern: '*/30 * * * *' }, jobId: 'check-alerts' })
   await alertQueue.add('cleanup', {}, { repeat: { pattern: '0 4 * * *' }, jobId: 'cleanup' })
-  logger.info('[worker] jobs agendados: alertas (30 min) e limpeza (diária)')
+  await alertQueue.add('canary', {}, { repeat: { pattern: '0 */6 * * *' }, jobId: 'canary' })
+  logger.info('[worker] jobs agendados: alertas (30 min), canário (6 h) e limpeza (diária)')
 }
 
 async function shutdown(signal: string) {

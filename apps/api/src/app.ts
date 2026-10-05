@@ -12,6 +12,7 @@ import searchesRoutes from './routes/searches';
 import historyRoutes from './routes/history';
 import bookmarkRoutes from './routes/bookmarks';
 import alertRoutes from './routes/alerts';
+import statusRoutes from './routes/status';
 
 export function createApp() {
   const cfg = config();
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/history', historyRoutes);
   app.use('/api/bookmarks', bookmarkRoutes);
   app.use('/api/alerts', alertRoutes);
+  app.use('/api/status', statusRoutes);
 
   Sentry.setupExpressErrorHandler(app);
 

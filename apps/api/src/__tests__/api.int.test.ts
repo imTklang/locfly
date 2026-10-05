@@ -173,6 +173,25 @@ describe('verificação de e-mail e senha', () => {
   });
 });
 
+describe('status dos provedores (canário)', () => {
+  it('mostra o último resultado por locadora e a taxa de sucesso em 7 dias', async () => {
+    await prisma.canaryRun.deleteMany({});
+    const run = (provider: 'FOCO' | 'MOVIDA', ok: boolean, ago: number) => prisma.canaryRun.create({ data: { provider, ok, status: ok ? 'ok' : 'failed', offers: ok ? 11 : 0, minPrice: ok ? 100.57 : null, durationMs: 2000, problems: ok ? [] : ['não devolveu nenhuma oferta'], ranAt: new Date(Date.now() - ago) } });
+    await run('FOCO', true, 3 * 3_600_000); await run('FOCO', false, 2 * 3_600_000); await run('FOCO', true, 1 * 3_600_000);
+    await run('MOVIDA', true, 3_600_000); await run('MOVIDA', false, 60_000);
+
+    const r = await call('/api/status/providers');
+    expect(r.status).toBe(200);
+    expect(r.body.allOk).toBe(false); // a Movida falhou na última verificação
+    const foco = r.body.providers.find((p: { provider: string }) => p.provider === 'FOCO');
+    const movida = r.body.providers.find((p: { provider: string }) => p.provider === 'MOVIDA');
+    expect(foco).toMatchObject({ ok: true, offers: 11, minPrice: 100.57, runs7d: 3, successRate7d: 66.7 });
+    expect(movida).toMatchObject({ ok: false, runs7d: 2, successRate7d: 50, problems: ['não devolveu nenhuma oferta'] });
+    await prisma.canaryRun.deleteMany({});
+    expect((await call('/api/status/providers')).body).toEqual({ allOk: false, providers: [] });
+  });
+});
+
 describe('exclusão de conta', () => {
   it('exige a senha e apaga a conta com tudo que depende dela', async () => {
     const u = await register('exclui');

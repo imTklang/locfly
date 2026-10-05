@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "worker": "tsx src/worker.ts",
     "dev:worker": "tsx watch src/worker.ts",
-    "test:int": "INTEGRATION=1 vitest run"
+    "test:int": "INTEGRATION=1 vitest run",
+    "canary": "tsx src/canary/cli.ts"
   },
   "keywords": [],
   "author": "",

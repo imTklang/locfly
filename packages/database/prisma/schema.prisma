@@ -170,3 +170,19 @@ model AuthToken {
   @@index([userId, type])
   @@index([expiresAt])
 }
+
+/// Resultado de uma verificação do canário: uma busca real por locadora numa rota fixa.
+model CanaryRun {
+  id         String   @id @default(uuid())
+  provider   Provider
+  ok         Boolean
+  status     String   // ok | degraded | failed (status do scraper)
+  offers     Int
+  minPrice   Decimal? @db.Decimal(10, 2)
+  durationMs Int
+  /// problemas encontrados (vazio quando ok)
+  problems   Json     @default("[]")
+  ranAt      DateTime @default(now())
+
+  @@index([provider, ranAt])
+}
