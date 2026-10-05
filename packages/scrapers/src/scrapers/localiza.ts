@@ -5,10 +5,10 @@ const BOOKING_BASE = 'https://www.localiza.com/brasil/pt-br/grupos-de-carros';
 
 export async function scrapeLocaliza(_params: ScraperParams): Promise<ScrapedOffer[]> {
   const grupos = await fetchLocalizaGrupos();
-  if (grupos.length > 0) return grupos.map(o => ({ ...o, deepLink: BOOKING_BASE }));
+  if (grupos.length > 0) return grupos.map(o => ({ ...o, deepLink: BOOKING_BASE, source: 'estimated' as const }));
 
   // Frota de referência — usada só se a API pública falhar
-  return [
+  const fleet: Omit<ScrapedOffer, 'source'>[] = [
     { provider: 'LOCALIZA', model: 'Fiat Mobi ou Similar', category: 'ECONOMICO', price: 89.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: BOOKING_BASE, imageUrl: 'https://www.localiza.com/brasil-site/geral/Frota/MOBI.png' },
     { provider: 'LOCALIZA', model: 'Renault Kwid ou Similar', category: 'ECONOMICO', price: 79.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: BOOKING_BASE },
     { provider: 'LOCALIZA', model: 'GM Onix ou Similar', category: 'ECONOMICO', price: 94.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: BOOKING_BASE, imageUrl: 'https://www.localiza.com/brasil-site/geral/Frota/ONIC.png' },
@@ -32,6 +32,7 @@ export async function scrapeLocaliza(_params: ScraperParams): Promise<ScrapedOff
     { provider: 'LOCALIZA', model: 'Audi A3 ou Similar', category: 'LUXO', price: 490.00, transmission: 'Automático', hasAC: true, seats: 5, deepLink: BOOKING_BASE, imageUrl: 'https://www.localiza.com/brasil-site/geral/Frota/AUD3.png' },
     { provider: 'LOCALIZA', model: 'Renault Master ou Similar', category: 'VAN', price: 380.00, transmission: 'Manual', hasAC: true, seats: 14, deepLink: BOOKING_BASE },
   ];
+  return fleet.map(o => ({ ...o, source: 'estimated' as const }));
 }
 
 if (require.main === module) {

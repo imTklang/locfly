@@ -1,0 +1,298 @@
+{
+  "message": "Operação realizada com sucesso.",
+  "isSuccess": true,
+  "notifications": [],
+  "data": {
+    "availabilities": [
+      {
+        "groupId": "AM",
+        "isAvailable": true,
+        "isCouponAvailable": false,
+        "prePaymentDiscount": 10,
+        "unitDailyValue": 95.06,
+        "unitDailyValueWithPrePayment": 85.554,
+        "variationDiscount": 0,
+        "totalDiscountPercentage": 10,
+        "group": {
+          "info": "Hatch Compacto",
+          "sipp": "ECMM",
+          "name": "Grupo AM",
+          "modelsDescription": "Fiat Mobi, Renault Kwid ou similares",
+          "details": [
+            {
+              "iconUrl": "icon-portas",
+              "label": "5 portas"
+            },
+            {
+              "iconUrl": "icon-ar-condicionado",
+              "label": "Ar condicionado"
+            },
+            {
+              "iconUrl": "icon-lugares",
+              "label": "5 Lugares"
+            },
+            {
+              "iconUrl": "icon-direcao-hidraulica",
+              "label": "Direção Hidráulica"
+            },
+            {
+              "iconUrl": "icon-airbag",
+              "label": "Air Bag"
+            },
+            {
+              "iconUrl": "icon-transmissao-manual",
+              "label": "Transmissão Manual"
+            }
+          ],
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/06/Grupo-AM-Fiat_MOB.png"
+          ]
+        },
+        "upgradeGroup": {
+          "differenceValue": 29.46,
+          "differenceValueWithPrePayment": 26.51,
+          "groupId": "B",
+          "info": "Hatch Médio",
+          "modelsDescription": "Volkswagen Polo | Chevrolet Onix ou similares",
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/06/Grupo-B-VOLKSWAGEN_POLO_1.png"
+          ],
+          "previousGroupId": "AM"
+        }
+      },
+      {
+        "groupId": "B",
+        "isAvailable": true,
+        "isCouponAvailable": false,
+        "prePaymentDiscount": 10,
+        "unitDailyValue": 124.52,
+        "unitDailyValueWithPrePayment": 112.068,
+        "variationDiscount": 0,
+        "totalDiscountPercentage": 10,
+        "group": {
+          "info": "Hatch Médio",
+          "sipp": "EDMR",
+          "name": "Grupo B",
+          "modelsDescription": "Volkswagen Polo, Chevrolet Onix ou similares",
+          "details": [
+            {
+              "iconUrl": "icon-portas",
+              "label": "5 Portas"
+            },
+            {
+              "iconUrl": "icon-ar-condicionado",
+              "label": "Ar Condicionado"
+            },
+            {
+              "iconUrl": "icon-lugares",
+              "label": " 5 Lugares"
+            },
+            {
+              "iconUrl": "icon-direcao-hidraulica",
+              "label": "Direção Hidráulica"
+            },
+            {
+              "iconUrl": "icon-airbag",
+              "label": "Air Bag"
+            },
+            {
+              "iconUrl": "icon-transmissao-manual",
+              "label": "Transmissão Manual"
+            }
+          ],
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/06/Grupo-B-VOLKSWAGEN_POLO_1.png"
+          ]
+        },
+        "upgradeGroup": {
+          "differenceValue": 15.69,
+          "differenceValueWithPrePayment": 14.12,
+          "groupId": "BS",
+          "info": "Sedan Médio",
+          "modelsDescription": "Onix Plus | Hyundai Hb20 Plus | Cronos ou similares",
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/03/bs_chevrolet_onix.png"
+          ],
+          "previousGroupId": "B"
+        }
+      },
+      {
+        "groupId": "BS",
+        "isAvailable": true,
+        "isCouponAvailable": false,
+        "prePaymentDiscount": 10,
+        "unitDailyValue": 140.21,
+        "unitDailyValueWithPrePayment": 126.19,
+        "variationDiscount": 0,
+        "totalDiscountPercentage": 10,
+        "group": {
+          "info": "Sedan Médio",
+          "sipp": "EXMR",
+          "name": "Grupo BS",
+          "modelsDescription": "Onix Plus, Hyundai Hb20 Plus, Cronos ou similares",
+          "details": [
+            {
+              "iconUrl": "icon-portas",
+              "label": "5 Portas"
+            },
+            {
+              "iconUrl": "icon-ar-condicionado",
+              "label": "Ar Condicionado"
+            },
+            {
+              "iconUrl": "icon-lugares",
+              "label": "5 Lugares"
+            },
+            {
+              "iconUrl": "icon-direcao-hidraulica",
+              "label": " Direção Hidráulica"
+            },
+            {
+              "iconUrl": "icon-airbag",
+              "label": "Air Bag"
+            },
+            {
+              "iconUrl": "icon-transmissao-manual",
+              "label": "Transmissão Manual"
+            }
+          ],
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/03/bs_chevrolet_onix.png"
+          ]
+        },
+        "upgradeGroup": {
+          "differenceValue": 18.8,
+          "differenceValueWithPrePayment": 16.92,
+          "groupId": "EA",
+          "info": "Hatch Médio Automático",
+          "modelsDescription": "Hyundai Hb20 | Volkswagen Polo ou similares",
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/06/Grupo-EA-Hyundai-HB20.png"
+          ],
+          "previousGroupId": "BS"
+        }
+      },
+      {
+        "groupId": "EA",
+        "isAvailable": true,
+        "isCouponAvailable": false,
+        "prePaymentDiscount": 10,
+        "unitDailyValue": 159.01,
+        "unitDailyValueWithPrePayment": 143.11,
+        "variationDiscount": 0,
+        "totalDiscountPercentage": 10,
+        "group": {
+          "info": "Hatch Médio Automático",
+          "sipp": "CDAR",
+          "name": "EA",
+          "modelsDescription": "Hyundai Hb20, Volkswagen Polo ou similares",
+          "details": [
+            {
+              "iconUrl": "icon-portas",
+              "label": "5 Portas"
+            },
+            {
+              "iconUrl": "icon-ar-condicionado",
+              "label": "Ar Condicionado"
+            },
+            {
+              "iconUrl": "icon-lugares",
+              "label": " 5 Lugares"
+            },
+            {
+              "iconUrl": "icon-direcao-hidraulica",
+              "label": "Direção Hidráulica"
+            },
+            {
+              "iconUrl": "icon-airbag",
+              "label": "Air Bag"
+            },
+            {
+              "iconUrl": "icon-transmissao-manual",
+              "label": "Transmissão Automática"
+            }
+          ],
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/06/Grupo-EA-Hyundai-HB20.png"
+          ]
+        },
+        "upgradeGroup": {
+          "differenceValue": 100.9,
+          "differenceValueWithPrePayment": 90.81,
+          "groupId": "G2",
+          "info": "Picape Compacta C. Dupla",
+          "modelsDescription": "Fiat Strada | Volkswagen Saveiro ou similares",
+          "imageUrls": [
+            "https://novaunidasprdrac.blob.core.windows.net/wp-content/2021/03/G2.png"
+          ],
+          "previousGroupId": "EA"
+        }
+      },
+      {
+        "groupId": "CA",
+        "isAvailable": true,
+        "isCouponAvailable": false,
+        "prePaymentDiscount": 10,
+        "unitDailyValue": 143.7,
+        "unitDailyValueWithPrePayment": 129.33,
+        "variationDiscount": 0,
+        "totalDiscountPercentage": 10,
+        "group": {
+          "info": "Sedan Médio Automático",
+          "sipp": "ICAR",
+          "name": "Grupo CA",
+          "modelsDescription": "Fiat Cronos, Chevrolet Onix Plus, Hyundai Hb20 ou similares",
+          "details": [
+            {
+              "iconUrl": "icon-portas",
+              "label": "5 Portas"
+            },
+            {
+              "iconUrl": "icon-ar-condicionado",
+              "label": "Ar Condicionado"
+            },
+            {
+              "iconUrl": "icon-lugares",
+              "label": "5 Lugares"
+            },
+            {
+              "iconUrl": "icon-direcao-hidraulica",
+              "label": "Direção Hidráulica"
+            },
+            {
+              "iconUrl": "icon-airbag",
+              "label": "Air Bag"
+            },
+            {
+              "iconUrl": "icon-transmissao-manual",
+              "label": "Transmissão  Automática"
+            }
+          ],
+          "imageUrls": [
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/03/ca_fiat_cronos-1.png",
+            "https://unidashmlrac.blob.core.windows.net/wp-content/2021/03/ca_hyundai_hb20S.png"
+          ]
+        },
+        "upgradeGroup": {
+          "differenceValue": 116.21,
+          "differenceValueWithPrePayment": 104.59,
+          "groupId": "G2",
+          "info": "Picape Compacta C. Dupla",
+          "modelsDescription": "Fiat Strada | Volkswagen Saveiro ou similares",
+          "imageUrls": [
+            "https://novaunidasprdrac.blob.core.windows.net/wp-content/2021/03/G2.png"
+          ],
+          "previousGroupId": "CA"
+        }
+      }
+    ],
+    "mileageAllowance": {
+      "isUnlimited": true,
+      "limit": 0
+    },
+    "showKmLimit": false,
+    "companyName": "PU",
+    "pickupStoreId": "GRU1",
+    "devolutionStoreId": "GRU1"
+  }
+}

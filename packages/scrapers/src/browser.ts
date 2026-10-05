@@ -133,5 +133,6 @@ export function rawToOffer(
     seats,
     deepLink,
     imageUrl: image || undefined,
+    source: 'live',
   };
 }

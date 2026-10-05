@@ -69,8 +69,14 @@ packages/
 |---|---|---|
 | Localiza | API pública `GruposCarros/Brasil/resumo` | Modelos e imagens reais; preços estimados |
 | Movida | Fallback frota estática | Cloudflare bloqueia headless |
-| Unidas | Playwright + fallback estático | Angular CDK bloqueia headless |
+| Unidas | HTTP direto na API interna (`apikey` obtida da home) | Cotação real por cidade/data; fallback estimado se falhar |
 | Foco | Playwright (DOM) + fallback estático | Frota de referência se o scraping falhar |
+
+## Qualidade dos dados
+
+Toda oferta tem `source: 'live' | 'estimated'`. `live` é cotação real do site da locadora; `estimated` é frota de
+referência ou preço inferido e **não deve ser apresentada como cotação**. O resultado por locadora também traz
+`status` (`ok` / `degraded` / `failed`) via `runScrapers()`. A API só cacheia buscas que tiveram ao menos uma oferta `live`.
 
 ## Variáveis de ambiente
 

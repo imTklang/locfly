@@ -121,13 +121,14 @@ function parseVehiclesFromText(text: string, deepLink: string): ScrapedOffer[] {
       hasAC,
       seats,
       deepLink,
+      source: 'live',
     });
   }
 
   return offers;
 }
 
-const FLEET: ScrapedOffer[] = [
+const FLEET: Omit<ScrapedOffer, 'source'>[] = [
   // ECONÔMICO
   { provider: 'FOCO', model: 'Renault Kwid ou Similar', category: 'ECONOMICO', price: 109.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: '' },
   { provider: 'FOCO', model: 'Fiat Mobi ou Similar', category: 'ECONOMICO', price: 114.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: '' },
@@ -208,7 +209,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     }
 
     // 2ª prioridade: __NEXT_DATA__ (SSR props injetados no HTML)
-    const nextDataOffers = await page.evaluate((dl: string): ScrapedOffer[] => {
+    const nextDataOffers = await page.evaluate((dl: string): Omit<ScrapedOffer, 'source'>[] => {
       const el = document.getElementById('__NEXT_DATA__');
       if (!el) return [];
       try {
@@ -240,7 +241,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
 
     if (nextDataOffers.length > 0) {
       log.info(`[FOCO] ✓ ${nextDataOffers.length} ofertas via __NEXT_DATA__ (${storeCode})`);
-      return applyModelCorrections(nextDataOffers);
+      return applyModelCorrections(nextDataOffers.map(o => ({ ...o, source: 'live' as const })));
     }
 
     // 3ª prioridade: DOM scraping via CSS classes reais do FOCO (Next.js CardCar_*)
@@ -315,6 +316,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
         hasAC: o.hasAC,
         seats: o.seats,
         deepLink,
+        source: 'live' as const,
       }));
       log.info(`[FOCO] ✓ ${offers.length} ofertas via DOM scraping (${storeCode})`);
       return applyModelCorrections(offers);
@@ -337,7 +339,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     await context.close();
   }
 
-  return FLEET.map(o => ({ ...o, deepLink }));
+  return FLEET.map(o => ({ ...o, deepLink, source: 'estimated' as const }));
 }
 
 if (require.main === module) {

@@ -1,26 +1,41 @@
+import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
 import { newContext } from '../browser';
 import { logger as log, reportError } from '../logger';
 
-// ── Types ──────────────────────────────────────────────────────────────────
+// ── Contrato da API (validado com Zod: se o site mudar, falha explícita em vez de lixo silencioso) ──
 
-interface GroupDetail { iconUrl: string; label: string; }
+const GroupDetail = z.object({ label: z.string() }).passthrough();
 
-interface GroupData {
-  info: string;
-  sipp: string;
-  name: string;
-  modelsDescription: string;
-  details: GroupDetail[];
-  imageUrls: string[];
-}
+const Availability = z.object({
+  groupId: z.string(),
+  isAvailable: z.boolean(),
+  unitDailyValue: z.number(),
+  group: z.object({
+    info: z.string(),
+    modelsDescription: z.string().optional().default(''),
+    details: z.array(GroupDetail).optional().default([]),
+    imageUrls: z.array(z.string()).optional().default([]),
+  }).passthrough(),
+}).passthrough();
 
-interface Availability {
-  groupId: string;
-  isAvailable: boolean;
-  unitDailyValue: number;
-  group: GroupData;
-}
+export const QuotationResponse = z.object({
+  isSuccess: z.boolean(),
+  message: z.string().nullish(),
+  data: z.object({ availabilities: z.array(Availability) }).passthrough().nullish(),
+}).passthrough();
+
+const StoreList = z.object({
+  isSuccess: z.boolean(),
+  data: z.array(z.object({
+    storeCode: z.string(),
+    description: z.string(),
+    storeType: z.number(), // 1 = aeroporto
+  }).passthrough()).nullish(),
+}).passthrough();
+
+type Availability = z.infer<typeof Availability>;
+type GroupDetail = z.infer<typeof GroupDetail>;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -50,7 +65,7 @@ function parseSeats(details: GroupDetail[]): number {
 
 const DEEP_LINK = 'https://www.unidas.com.br/reserve-um-carro';
 
-const FLEET: ScrapedOffer[] = [
+const FLEET: Omit<ScrapedOffer, 'source'>[] = [
   // ECONÔMICO
   { provider: 'UNIDAS', model: 'Fiat Mobi', category: 'ECONOMICO', price: 74.95, transmission: 'Manual', hasAC: true, seats: 5, deepLink: DEEP_LINK },
   { provider: 'UNIDAS', model: 'Renault Kwid', category: 'ECONOMICO', price: 69.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: DEEP_LINK },
@@ -80,160 +95,105 @@ const FLEET: ScrapedOffer[] = [
   { provider: 'UNIDAS', model: 'Renault Master', category: 'VAN', price: 385.00, transmission: 'Manual', hasAC: true, seats: 14, deepLink: DEEP_LINK },
 ];
 
-// ── Browser form automation ────────────────────────────────────────────────
+// ── API HTTP ───────────────────────────────────────────────────────────────
 
-async function scrapeViaPlaywright(params: ScraperParams): Promise<Availability[]> {
-  const [sy, sm, sd] = params.startDate.split('-').map(Number);
-  const [ey, em, ed] = params.endDate.split('-').map(Number);
-  const today = new Date();
-  const startMonthsForward = (sm - (today.getMonth() + 1)) + (sy - today.getFullYear()) * 12;
-  const endMonthsForward = (em - (today.getMonth() + 1)) + (ey - today.getFullYear()) * 12;
+const API_BASE = 'https://apisiterac.unidas.com.br/api/v3';
+const HOME = 'https://www.unidas.com.br/';
+const SALES_CHANNEL_ID = 22; // site web
+const HTTP_TIMEOUT_MS = 20_000;
 
+let apiKeyPromise: Promise<string> | null = null;
+
+/** O site envia uma `apikey` estática em todas as chamadas à API; lemos do tráfego da home (sem preencher formulário). */
+async function bootstrapApiKey(): Promise<string> {
   const context = await newContext();
-  let quotationData: Availability[] = [];
-
   try {
     const page = await context.newPage();
-
-    // Intercept quotation API
-    page.on('response', async (res) => {
-      if (res.url().includes('/quotations/GetGroupsQuotation') && res.status() === 200) {
-        try {
-          const json = await res.json() as { data?: { availabilities?: Availability[] } };
-          if (json?.data?.availabilities?.length) {
-            quotationData = json.data.availabilities;
-            log.info(`[UNIDAS] 🎯 ${quotationData.length} grupos capturados via API`);
-          }
-        } catch {}
-      }
+    const found = new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('apikey da Unidas não encontrada no tráfego da home')), 20_000);
+      page.on('request', (req) => {
+        const key = req.headers()['apikey'];
+        if (key && req.url().startsWith(API_BASE)) { clearTimeout(timer); resolve(key); }
+      });
     });
-
-    await page.goto('https://www.unidas.com.br/reserve-um-carro', { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(5000);
-
-    // ── 1. Store selection ──────────────────────────────────────────────────
-    await page.evaluate(() => {
-      const inp = document.querySelector<HTMLInputElement>('input[placeholder="Loja de retirada"]');
-      if (inp) { inp.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); inp.focus(); inp.click(); }
-    });
-    await page.waitForTimeout(300);
-    await page.keyboard.type(params.location, { delay: 80 });
-    await page.waitForResponse(
-      res => res.url().includes('stores/details') && res.status() === 200,
-      { timeout: 10000 }
-    ).catch(() => {});
-    await page.waitForTimeout(1500);
-
-    await page.evaluate(() => {
-      const lis = Array.from(document.querySelectorAll<HTMLElement>('li.desktop.quick-withdrawal'));
-      const airport = lis.find(li => /aeroporto|airport/i.test(li.textContent || '') && window.getComputedStyle(li).display !== 'none')
-        || lis.find(li => window.getComputedStyle(li).display !== 'none');
-      if (airport) { airport.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); airport.click(); }
-    });
-    await page.waitForTimeout(2000);
-
-    // ── 2. Pickup date ──────────────────────────────────────────────────────
-    await page.evaluate(() => {
-      const d = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="text"]')).find(i => i.placeholder === 'Data de retirada');
-      if (d) { d.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); d.focus(); d.click(); }
-    });
-    await page.waitForTimeout(1500);
-
-    for (let i = 0; i < startMonthsForward; i++) {
-      await page.evaluate(() => (document.querySelector<HTMLElement>('button.mat-calendar-next-button'))?.click());
-      await page.waitForTimeout(700);
-    }
-    await page.evaluate((day) => {
-      const cells = Array.from(document.querySelectorAll<HTMLElement>('td.mat-calendar-body-cell'));
-      for (const cell of cells) {
-        if (new RegExp(`\\b${day}\\b`).test(cell.getAttribute('aria-label') || '')) {
-          (cell.querySelector<HTMLElement>('.mat-calendar-body-cell-content') || cell).click(); return;
-        }
-      }
-      const btn = Array.from(document.querySelectorAll<HTMLElement>('.mat-calendar-body-cell-content')).find(b => b.textContent?.trim() === String(day));
-      if (btn) btn.click();
-    }, sd);
-    await page.waitForTimeout(2000);
-
-    // ── 3. Pickup hora ──────────────────────────────────────────────────────
-    await page.evaluate(() => {
-      const inp = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="text"]')).find(i => i.placeholder === 'Hora de retirada');
-      const container = inp?.closest<HTMLElement>('.input-container, [class*="input-container"]');
-      if (container) { container.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); container.click(); }
-    });
-    await page.waitForTimeout(1200);
-    await page.evaluate(() => {
-      const inp = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="text"]')).find(i => i.placeholder === 'Hora de retirada');
-      const group = inp?.closest<HTMLElement>('[class*="date-hour-group"]');
-      if (!group) return;
-      const items = group.querySelectorAll<HTMLElement>('[data-qa="time-list"]');
-      const target = Array.from(items).find(li => li.id === '10:00') || items[8] || items[0];
-      if (target) target.click();
-    });
-    await page.waitForTimeout(2000);
-
-    // ── 4. Return date ──────────────────────────────────────────────────────
-    await page.evaluate(() => {
-      const d = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="text"]')).find(i => i.placeholder === 'Data de devolução');
-      if (d) { d.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); d.focus(); d.click(); }
-    });
-    await page.waitForTimeout(1500);
-
-    const currentCalMonth = await page.evaluate(() => document.querySelector<HTMLElement>('button.mat-calendar-period-button')?.textContent?.trim() || '');
-    const targetMonth = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][em - 1];
-    if (!currentCalMonth.toLowerCase().includes(targetMonth)) {
-      for (let i = 0; i < endMonthsForward; i++) {
-        await page.evaluate(() => (document.querySelector<HTMLElement>('button.mat-calendar-next-button'))?.click());
-        await page.waitForTimeout(700);
-      }
-    }
-    await page.evaluate((day) => {
-      const cells = Array.from(document.querySelectorAll<HTMLElement>('td.mat-calendar-body-cell'));
-      for (const cell of cells) {
-        if (new RegExp(`\\b${day}\\b`).test(cell.getAttribute('aria-label') || '')) {
-          (cell.querySelector<HTMLElement>('.mat-calendar-body-cell-content') || cell).click(); return;
-        }
-      }
-      const btn = Array.from(document.querySelectorAll<HTMLElement>('.mat-calendar-body-cell-content')).find(b => b.textContent?.trim() === String(day));
-      if (btn) btn.click();
-    }, ed);
-    await page.waitForTimeout(2000);
-
-    // ── 5. Return hora ──────────────────────────────────────────────────────
-    await page.evaluate(() => {
-      const inp = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="text"]')).find(i => i.placeholder === 'Hora de devolução');
-      const container = inp?.closest<HTMLElement>('.input-container, [class*="input-container"]');
-      if (container) { container.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); container.click(); }
-    });
-    await page.waitForTimeout(1200);
-    await page.evaluate(() => {
-      const inp = Array.from(document.querySelectorAll<HTMLInputElement>('input[type="text"]')).find(i => i.placeholder === 'Hora de devolução');
-      const group = inp?.closest<HTMLElement>('[class*="date-hour-group"]');
-      if (!group) return;
-      const items = group.querySelectorAll<HTMLElement>('[data-qa="time-list"]');
-      const target = Array.from(items).find(li => li.id === '10:00') || items[8] || items[0];
-      if (target) target.click();
-    });
-    await page.waitForTimeout(2000);
-
-    // ── 6. Submit ───────────────────────────────────────────────────────────
-    await page.evaluate(() => {
-      const btns = Array.from(document.querySelectorAll('button'));
-      const validar = btns.find(b => !b.disabled && /validar/i.test(b.textContent || ''));
-      if (validar) validar.click();
-    });
-
-    // Wait for quotation API response
-    await page.waitForResponse(
-      res => res.url().includes('GetGroupsQuotation') && res.status() === 200,
-      { timeout: 20000 }
-    ).catch(() => {});
-    await page.waitForTimeout(3000);
-
-    return quotationData;
+    await page.goto(HOME, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+    return await found;
   } finally {
     await context.close();
   }
+}
+
+async function getApiKey(forceRefresh = false): Promise<string> {
+  if (process.env.UNIDAS_API_KEY) return process.env.UNIDAS_API_KEY;
+  if (!apiKeyPromise || forceRefresh) {
+    // memoiza a *promise* para que chamadas concorrentes compartilhem um único bootstrap
+    const p = bootstrapApiKey().then((key) => { log.info('[UNIDAS] apikey obtida via bootstrap'); return key; });
+    p.catch(() => { if (apiKeyPromise === p) apiKeyPromise = null; });
+    apiKeyPromise = p;
+  }
+  return apiKeyPromise;
+}
+
+class StoreNotFoundError extends Error {}
+
+class HttpStatusError extends Error {
+  constructor(public status: number, url: string) { super(`HTTP ${status} em ${url}`); }
+}
+
+async function apiFetch(path: string, init: RequestInit = {}): Promise<unknown> {
+  const doFetch = async (apikey: string) => {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: { apikey, accept: 'application/json', 'content-type': 'application/json', ...init.headers },
+      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new HttpStatusError(res.status, path.split('?')[0]);
+    return res.json();
+  };
+
+  try {
+    return await doFetch(await getApiKey());
+  } catch (err) {
+    // chave rotacionada: renova uma vez e tenta de novo
+    if (err instanceof HttpStatusError && (err.status === 401 || err.status === 403) && !process.env.UNIDAS_API_KEY) {
+      return doFetch(await getApiKey(true));
+    }
+    throw err;
+  }
+}
+
+/** Resolve o código da loja pela busca da própria Unidas; prefere aeroporto (storeType 1). */
+async function resolveStoreCode(location: string): Promise<string> {
+  const res = StoreList.parse(await apiFetch(`/stores/details?keyWord=${encodeURIComponent(location)}&storeType=0`));
+  const stores = res.data ?? [];
+  const store = stores.find(s => s.storeType === 1) ?? stores[0];
+  if (!store) throw new StoreNotFoundError(`nenhuma loja da Unidas encontrada para "${location}"`);
+  log.info({ location, store: store.storeCode, description: store.description }, '[UNIDAS] loja resolvida');
+  return store.storeCode;
+}
+
+async function fetchQuotation(params: ScraperParams): Promise<Availability[]> {
+  const storeCode = await resolveStoreCode(params.location);
+  const json = QuotationResponse.parse(
+    await apiFetch('/quotations/GetGroupsQuotation', {
+      method: 'POST',
+      body: JSON.stringify({
+        bin: null,
+        pickupDate: `${params.startDate}T10:00`,
+        pickupStore: storeCode,
+        devolutionDate: `${params.endDate}T10:00`,
+        devolutionStore: storeCode,
+        salesChannelId: SALES_CHANNEL_ID,
+        coupon: null,
+        language: 0,
+        monthlyKm: null,
+        groupId: null,
+        reservationId: null,
+      }),
+    }),
+  );
+  if (!json.isSuccess || !json.data) throw new Error(`cotação recusada: ${json.message ?? 'sem mensagem'}`);
+  return json.data.availabilities;
 }
 
 // ── Main export ────────────────────────────────────────────────────────────
@@ -241,35 +201,38 @@ async function scrapeViaPlaywright(params: ScraperParams): Promise<Availability[
 export async function scrapeUnidas(params: ScraperParams): Promise<ScrapedOffer[]> {
   let raw: Availability[] = [];
   try {
-    raw = await scrapeViaPlaywright(params);
+    raw = await fetchQuotation(params);
   } catch (err) {
-    reportError(err, { provider: 'UNIDAS', step: 'playwright' });
+    if (err instanceof StoreNotFoundError) {
+      log.info({ location: params.location }, '[UNIDAS] sem loja na localidade');
+      return []; // não inventa frota para uma cidade onde a Unidas não opera
+    }
+    reportError(err, { provider: 'UNIDAS', step: 'quotation', location: params.location });
   }
 
-  if (raw.length === 0) {
-    log.info('[UNIDAS] usando frota de referência (fallback)');
-    return FLEET.map(o => ({ ...o, deepLink: DEEP_LINK }));
+  const offers = toOffers(raw);
+  if (offers.length === 0) {
+    log.warn('[UNIDAS] sem cotação real — usando frota de referência (estimada)');
+    return FLEET.map(o => ({ ...o, deepLink: DEEP_LINK, source: 'estimated' as const }));
   }
 
-  return raw
-    .filter(a => a.unitDailyValue > 0)
-    .map(a => {
-      const model = a.group.modelsDescription || a.group.info;
-      const transmission = parseTransmission(a.group.details);
-      const seats = parseSeats(a.group.details);
-      const imageUrl = a.group.imageUrls?.[0];
-      return {
-        provider: 'UNIDAS' as const,
-        model,
-        category: mapCategory(a.group.info),
-        price: a.unitDailyValue,
-        transmission,
-        hasAC: true,
-        seats,
-        deepLink: DEEP_LINK,
-        imageUrl,
-      };
-    });
+  return offers;
+}
+
+/** Converte as disponibilidades da API em ofertas (só grupos disponíveis e com preço). */
+export function toOffers(raw: Availability[]): ScrapedOffer[] {
+  return raw.filter(a => a.isAvailable && a.unitDailyValue > 0).map(a => ({
+    provider: 'UNIDAS' as const,
+    model: a.group.modelsDescription || a.group.info,
+    category: mapCategory(a.group.info),
+    price: a.unitDailyValue,
+    transmission: parseTransmission(a.group.details),
+    hasAC: true,
+    seats: parseSeats(a.group.details),
+    deepLink: DEEP_LINK,
+    imageUrl: a.group.imageUrls[0],
+    source: 'live' as const,
+  }));
 }
 
 if (require.main === module) {

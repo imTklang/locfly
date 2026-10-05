@@ -79,7 +79,7 @@ const HELPERS = `
   }
 `;
 
-const FLEET: ScrapedOffer[] = [
+const FLEET: Omit<ScrapedOffer, 'source'>[] = [
   // ECONÔMICO
   { provider: 'MOVIDA', model: 'Renault Kwid', category: 'ECONOMICO', price: 72.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: DEEP_LINK, imageUrl: 'https://prdmovida.blob.core.windows.net/public/imagens/cars/t3_grupo_AX.jpg' },
   { provider: 'MOVIDA', model: 'Fiat Mobi', category: 'ECONOMICO', price: 67.90, transmission: 'Manual', hasAC: true, seats: 5, deepLink: DEEP_LINK },
@@ -311,6 +311,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
         seats,
         deepLink: DEEP_LINK,
         imageUrl: r.imageUrl || undefined,
+        source: 'live' as const,
       };
     }).filter((o) => o.price > 0);
 
@@ -328,7 +329,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
     await context.close();
   }
 
-  return FLEET;
+  return FLEET.map(o => ({ ...o, source: 'estimated' as const }));
 }
 
 if (require.main === module) {

@@ -59,24 +59,30 @@ router.get('/', async (req: Request, res: Response) => {
         logger.error({ err }, '[search] scrapers falharam');
       }
 
-      // 4. Persistir apenas no SearchCache + Redis
-      await prisma.searchCache.upsert({
-        where: { id: `${location}-${startDate}-${endDate}` },
-        create: {
-          id: `${location}-${startDate}-${endDate}`,
-          location: location as string,
-          startDate: start,
-          endDate: end,
-          results: scraped as never,
-        },
-        update: { results: scraped as never },
-      });
+      // 4. Persistir no SearchCache + Redis apenas se houve cotação real —
+      //    falha total ou só estimativas não devem ficar "grudadas" por 10 min.
+      const hasLive = scraped.some(o => o.source === 'live');
+      if (hasLive) {
+        await prisma.searchCache.upsert({
+          where: { id: `${location}-${startDate}-${endDate}` },
+          create: {
+            id: `${location}-${startDate}-${endDate}`,
+            location: location as string,
+            startDate: start,
+            endDate: end,
+            results: scraped as never,
+          },
+          update: { results: scraped as never },
+        });
 
-      try {
-        await redisConnection.set(cacheKey, JSON.stringify(scraped), 'EX', REDIS_TTL_S);
-        logger.info({ cacheKey }, 'cache salvo (Redis)');
-      } catch (redisErr) {
-        logger.warn({ err: redisErr }, 'Redis: falha ao salvar cache');
+        try {
+          await redisConnection.set(cacheKey, JSON.stringify(scraped), 'EX', REDIS_TTL_S);
+          logger.info({ cacheKey }, 'cache salvo (Redis)');
+        } catch (redisErr) {
+          logger.warn({ err: redisErr }, 'Redis: falha ao salvar cache');
+        }
+      } else {
+        logger.warn({ cacheKey, offers: scraped.length }, '[search] sem cotação live — resultado não cacheado');
       }
 
       logger.info(`[search] ${scraped.length} ofertas para ${location as string}`);

@@ -80,6 +80,7 @@ export async function fetchLocalizaGrupos(): Promise<ScrapedOffer[]> {
             seats: /7 LUGAR/i.test(g.descricao) ? 7 : 5,
             deepLink: '',
             imageUrl: g.urlImagem,
+            source: 'estimated', // a API pública só traz o catálogo; preço é inferido
           });
         }
       } catch (err) {
