@@ -10,7 +10,7 @@ Plataforma de busca e comparação de preços de aluguel de veículos no Brasil.
 | Backend | Express 5, TypeScript, Zod, Prisma ORM, BullMQ, Pino |
 | Scrapers | Playwright + stealth, Crawlee (HttpCrawler) |
 | Banco | PostgreSQL 15, Redis 7 |
-| Monitoramento | Sentry, Pino |
+| Monitoramento | Pino (Sentry planejado) |
 
 ## Comandos
 
@@ -32,6 +32,7 @@ cd packages/scrapers
 npm run test:localiza         # Testa scraper Localiza
 npm run test:movida           # Testa scraper Movida
 npm run test:unidas           # Testa scraper Unidas
+npm run test:foco             # Testa scraper Foco
 npm run test:all              # Testa todos os scrapers
 ```
 
@@ -61,9 +62,10 @@ packages/
 
 | Locadora | Estratégia | Status |
 |---|---|---|
-| Localiza | API pública `GruposCarros/Brasil/resumo` | Dados reais (modelos + imagens) |
+| Localiza | API pública `GruposCarros/Brasil/resumo` | Modelos e imagens reais; preços estimados |
 | Movida | Fallback frota estática | Cloudflare bloqueia headless |
 | Unidas | Playwright + fallback estático | Angular CDK bloqueia headless |
+| Foco | Playwright (DOM) + fallback estático | Frota de referência se o scraping falhar |
 
 ## Variáveis de ambiente
 
