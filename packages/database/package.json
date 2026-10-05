@@ -16,14 +16,14 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@prisma/adapter-pg": "^7.8.0",
-    "@prisma/client": "^7.5.0",
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.10.0",
     "@types/pg": "^8.20.0",
     "pg": "^8.20.0"
   },
   "devDependencies": {
     "dotenv": "^17.3.1",
-    "prisma": "^7.5.0",
+    "prisma": "^7.10.0",
     "typescript": "^5.9.3"
   },
   "types": "src/index.ts"
