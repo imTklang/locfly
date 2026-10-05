@@ -9,6 +9,8 @@ const SITE = 'https://www.movida.com.br';
 const ITINERARY_URL = `${SITE}/reserva/itinerario-escolher/`;
 const DEEP_LINK = `${SITE}/locacao-de-veiculos`;
 const PICKUP_HOUR = '10:00';
+/** O site exibe a diária sem a "Taxa de aluguel (15%)"; somamos para comparar com as demais locadoras. */
+export const RENTAL_FEE_RATE = 0.15;
 
 // ── Contrato dos dados (validado com Zod) ──────────────────────────────────
 
@@ -32,7 +34,7 @@ const Card = z.object({
   group: z.string(),            // "HW"
   groupName: z.string(),        // "SUV automático"
   model: z.string().min(1),     // "VW T-Cross, Nivus ou similar"
-  price: z.number().positive(), // diária (paga na loja), sem a taxa de aluguel de 15%
+  price: z.number().positive(), // diária exibida (paga na loja), SEM a taxa de aluguel
   transmission: z.string(),
   seats: z.number().int().positive(),
   hasAC: z.boolean(),
@@ -148,7 +150,7 @@ export function toOffers(cards: Card[]): ScrapedOffer[] {
     provider: 'MOVIDA' as const,
     model: c.model.replace(/,?\s*ou similar\s*$/i, '').trim(),
     category: mapCategory(c.groupName),
-    price: c.price,
+    price: Math.round(c.price * (1 + RENTAL_FEE_RATE) * 100) / 100,
     transmission: c.transmission,
     hasAC: c.hasAC,
     seats: c.seats,

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildForm, encodeFormLatin1, isPublicGroup, mapCategory, matchLoja, parseCards, toOffers } from '../scrapers/movida';
+import { RENTAL_FEE_RATE, buildForm, encodeFormLatin1, isPublicGroup, mapCategory, matchLoja, parseCards, toOffers } from '../scrapers/movida';
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8');
 const html = read('movida-escolha.html');
@@ -32,6 +32,13 @@ describe('Movida — parse da página de escolha', () => {
     expect(offers).toHaveLength(2);
     expect(offers.every(o => o.provider === 'MOVIDA' && o.source === 'live' && o.price > 0)).toBe(true);
     expect(offers.some(o => /PCD|adaptada/i.test(o.model))).toBe(false);
+  });
+
+  it('soma a taxa de aluguel de 15% ao preço exibido no site', () => {
+    const hw = cards.find(c => c.group === 'HW')!;
+    const offer = toOffers([hw])[0];
+    expect(offer.price).toBeCloseTo(hw.price * (1 + RENTAL_FEE_RATE), 2);
+    expect(offer.price).toBeGreaterThan(hw.price);
   });
 
   it('página sem cards retorna lista vazia', () => {
