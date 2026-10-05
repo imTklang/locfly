@@ -1,6 +1,8 @@
-// Providers and categories — sync with packages/scrapers/src/types.ts
-export type Provider = 'LOCALIZA' | 'MOVIDA' | 'UNIDAS' | 'FOCO' | 'OTHER';
-export type Category = 'ECONOMICO' | 'INTERMEDIARIO' | 'SUV' | 'LUXO' | 'VAN';
+// Fonte única de providers e categorias (o enum do Prisma deve ser um superconjunto — ver apps/api/src/db.ts)
+export const PROVIDERS = ['LOCALIZA', 'MOVIDA', 'UNIDAS', 'FOCO', 'OTHER'] as const;
+export const CATEGORIES = ['ECONOMICO', 'INTERMEDIARIO', 'SUV', 'LUXO', 'VAN'] as const;
+export type Provider = (typeof PROVIDERS)[number];
+export type Category = (typeof CATEGORIES)[number];
 
 export interface SearchParams {
   location: string;

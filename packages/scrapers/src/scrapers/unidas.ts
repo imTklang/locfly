@@ -1,5 +1,6 @@
 import { ScraperParams, ScrapedOffer } from '../types';
 import { newContext } from '../browser';
+import { logger as log, reportError } from '../logger';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -101,7 +102,7 @@ async function scrapeViaPlaywright(params: ScraperParams): Promise<Availability[
           const json = await res.json() as { data?: { availabilities?: Availability[] } };
           if (json?.data?.availabilities?.length) {
             quotationData = json.data.availabilities;
-            console.log(`[UNIDAS] 🎯 ${quotationData.length} grupos capturados via API`);
+            log.info(`[UNIDAS] 🎯 ${quotationData.length} grupos capturados via API`);
           }
         } catch {}
       }
@@ -242,11 +243,11 @@ export async function scrapeUnidas(params: ScraperParams): Promise<ScrapedOffer[
   try {
     raw = await scrapeViaPlaywright(params);
   } catch (err) {
-    console.error('[UNIDAS] Playwright falhou:', (err as Error).message);
+    reportError(err, { provider: 'UNIDAS', step: 'playwright' });
   }
 
   if (raw.length === 0) {
-    console.log('[UNIDAS] usando frota de referência (fallback)');
+    log.info('[UNIDAS] usando frota de referência (fallback)');
     return FLEET.map(o => ({ ...o, deepLink: DEEP_LINK }));
   }
 

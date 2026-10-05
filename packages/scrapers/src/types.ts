@@ -1,5 +1,5 @@
-export type Provider = 'LOCALIZA' | 'MOVIDA' | 'UNIDAS' | 'FOCO' | 'OTHER';
-export type Category = 'ECONOMICO' | 'INTERMEDIARIO' | 'SUV' | 'LUXO' | 'VAN';
+import type { Provider, Category } from '@locfly/shared';
+export type { Provider, Category };
 
 export interface ScraperParams {
   location: string;

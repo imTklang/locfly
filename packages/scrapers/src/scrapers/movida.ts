@@ -1,5 +1,6 @@
 import { ScraperParams, ScrapedOffer } from '../types';
 import { newContext, findVehicleArray, rawToOffer } from '../browser';
+import { logger as log, reportError } from '../logger';
 
 const BOOKING_URL = 'https://www.movida.com.br/reserva/itinerario-escolher/';
 const DEEP_LINK = 'https://www.movida.com.br/locacao-de-veiculos';
@@ -125,7 +126,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
         const json = await res.json();
         const arr = findVehicleArray(json);
         if (!arr || arr.length === 0) return;
-        console.log(`[MOVIDA][🎯 API] ${res.url().slice(0, 90)} → ${arr.length} itens`);
+        log.info(`[MOVIDA][🎯 API] ${res.url().slice(0, 90)} → ${arr.length} itens`);
         for (const v of arr) {
           const offer = rawToOffer(v, 'MOVIDA', DEEP_LINK, mapCategory);
           if (offer) apiCaptured.push(offer);
@@ -167,7 +168,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
       if (bffDone) break;
     }
     await page.waitForTimeout(500);
-    console.log('[MOVIDA] store selected');
+    log.info('[MOVIDA] store selected');
 
     // ── 2. Pickup date ──
     await page.evaluate(`(function() {
@@ -194,7 +195,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
       })()`);
     }
     await page.waitForTimeout(2500);
-    console.log('[MOVIDA] pickup hora:', h1);
+    log.info({ hora: h1 }, '[MOVIDA] pickup hora');
 
     // ── 4. Return date ──
     await page.evaluate(`(function() {
@@ -227,7 +228,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
       })()`);
     }
     await page.waitForTimeout(2000);
-    console.log('[MOVIDA] return hora:', h2);
+    log.info({ hora: h2 }, '[MOVIDA] return hora');
 
     // ── 6. Submit ──
     await page.evaluate(`(function() {
@@ -243,7 +244,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
       const wc = document.querySelector('app-itinerario');
       if (wc && wc.shadowRoot) clickFirst(wc.shadowRoot);
     })()`);
-    console.log('[MOVIDA] Buscar clicked');
+    log.info('[MOVIDA] Buscar clicked');
 
     // ── 7. Wait for results page ──
     try {
@@ -254,7 +255,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
     if (!page.url().includes('escolha-seu-veiculo')) {
       throw new Error(`did not reach results page, url: ${page.url()}`);
     }
-    console.log(`[MOVIDA] results page: ${page.url()}`);
+    log.info(`[MOVIDA] results page: ${page.url()}`);
 
     // Scroll para ativar lazy-loading se houver
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -292,7 +293,7 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
       return results;
     });
 
-    console.log(`[MOVIDA] ${raw.length} cards scraped from DOM`);
+    log.info(`[MOVIDA] ${raw.length} cards scraped from DOM`);
     if (raw.length === 0) throw new Error('no vehicle cards found');
 
     const offers: ScrapedOffer[] = raw.map((r) => {
@@ -314,13 +315,13 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
     }).filter((o) => o.price > 0);
 
     if (offers.length === 0) throw new Error('no valid offers after parsing');
-    console.log(`[MOVIDA] ✓ ${offers.length} ofertas reais capturadas (DOM)`);
+    log.info(`[MOVIDA] ✓ ${offers.length} ofertas reais capturadas (DOM)`);
     return offers;
 
   } catch (err) {
-    console.error(`[MOVIDA] erro: ${err instanceof Error ? err.message : err}`);
+    reportError(err, { provider: 'MOVIDA', location: params.location });
     if (apiCaptured.length > 0) {
-      console.log(`[MOVIDA] ✓ ${apiCaptured.length} ofertas via API intercept`);
+      log.info(`[MOVIDA] ✓ ${apiCaptured.length} ofertas via API intercept`);
       return apiCaptured;
     }
   } finally {

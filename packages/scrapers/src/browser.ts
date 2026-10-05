@@ -119,7 +119,7 @@ export function rawToOffer(
     v.groupCode || v.codigoGrupo || v.tipo || ''
   );
   const transRaw = String(v.transmission || v.cambio || v.transmissao || v.transmissionType || '');
-  const trans = /auto|cvt|atm/i.test(transRaw) ? 'Automático' : transRaw || 'Manual';
+  const trans = /auto|cvt|atm|^at$/i.test(transRaw.trim()) ? 'Automático' : transRaw || 'Manual';
   const seats = parseInt(String(v.seats || v.passageiros || v.passengers || v.passengerQuantity || 5)) || 5;
   const image = String(v.imageUrl || v.imagem || v.foto || v.image || v.imageURL || v.photo || v.fotoUrl || '');
 

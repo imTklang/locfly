@@ -1,5 +1,6 @@
 import { createHttpCrawler } from './base';
 import { ScrapedOffer } from '../types';
+import { reportError } from '../logger';
 
 const LOCALIZA_GRUPOS_URL =
   'https://canaisdigitais-api.localiza.com/sitelocaliza-api-netcore/v1/GruposCarros/Brasil/resumo?ota=false';
@@ -81,8 +82,8 @@ export async function fetchLocalizaGrupos(): Promise<ScrapedOffer[]> {
             imageUrl: g.urlImagem,
           });
         }
-      } catch {
-        // silent — caller handles empty result
+      } catch (err) {
+        reportError(err, { provider: 'LOCALIZA', step: 'parse-grupos' });
       }
     },
   });

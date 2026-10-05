@@ -4,6 +4,9 @@ import { scrapeMovida } from './scrapers/movida';
 import { scrapeUnidas } from './scrapers/unidas';
 import { scrapeFoco } from './scrapers/foco';
 import { closeBrowser } from './browser';
+import { logger as log, reportError } from './logger';
+export { setErrorReporter } from './logger';
+export type { ScrapedOffer, ScraperParams } from './types';
 
 const SCRAPERS: Array<{ name: ScrapedOffer['provider']; fn: (p: ScraperParams) => Promise<ScrapedOffer[]> }> = [
   { name: 'MOVIDA', fn: scrapeMovida },
@@ -13,17 +16,17 @@ const SCRAPERS: Array<{ name: ScrapedOffer['provider']; fn: (p: ScraperParams) =
 ];
 
 export async function runAllScrapers(params: ScraperParams): Promise<ScrapedOffer[]> {
-  console.log(`[scrapers] Buscando: ${params.location} | ${params.startDate} → ${params.endDate}`);
+  log.info(`[scrapers] Buscando: ${params.location} | ${params.startDate} → ${params.endDate}`);
 
   const results = await Promise.allSettled(
     SCRAPERS.map(async ({ name, fn }): Promise<ScraperResult> => {
       const t0 = Date.now();
       try {
         const offers = await fn(params);
-        console.log(`[${name}] ✓ ${offers.length} ofertas (${Date.now() - t0}ms)`);
+        log.info(`[${name}] ✓ ${offers.length} ofertas (${Date.now() - t0}ms)`);
         return { provider: name, offers, durationMs: Date.now() - t0 };
       } catch (err) {
-        console.error(`[${name}] ✗ ${err instanceof Error ? err.message : err}`);
+        reportError(err, { provider: name, location: params.location });
         return { provider: name, offers: [], error: String(err), durationMs: Date.now() - t0 };
       }
     })
@@ -36,7 +39,7 @@ export async function runAllScrapers(params: ScraperParams): Promise<ScrapedOffe
     }
   }
 
-  console.log(`[scrapers] Total: ${allOffers.length} ofertas de ${results.length} locadoras`);
+  log.info(`[scrapers] Total: ${allOffers.length} ofertas de ${results.length} locadoras`);
   return allOffers;
 }
 

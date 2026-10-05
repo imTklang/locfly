@@ -2,8 +2,8 @@ import { Router, type Request, type Response } from 'express';
 import { prisma } from '../db';
 import { logger } from '../logger';
 import { redisConnection } from '../queue/connection';
-import { runAllScrapers } from '../../../../packages/scrapers/src/index';
-import type { ScrapedOffer } from '../../../../packages/scrapers/src/types';
+import { runAllScrapers } from '@locfly/scrapers';
+import type { ScrapedOffer } from '@locfly/scrapers';
 
 const router = Router();
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 min

@@ -8,8 +8,9 @@ Plataforma de busca e comparação de preços de aluguel de veículos no Brasil.
 |---|---|
 | Frontend | React 19, Vite, TailwindCSS 4, shadcn/ui, Zustand, TanStack Query, Zod |
 | Backend | Express 5, TypeScript, Zod, Prisma ORM, BullMQ, Pino |
-| Scrapers | Playwright + stealth, Crawlee (HttpCrawler) |
-| Banco | PostgreSQL 15, Redis 7 |
+| Scrapers | Playwright + stealth, Crawlee (HttpCrawler), Pino |
+| Banco | PostgreSQL 17, Redis 7 |
+| Tooling | Node 22 (`.nvmrc`), tsx, Vitest, workspaces `@locfly/*` |
 | Monitoramento | Pino (Sentry planejado) |
 
 ## Comandos
@@ -21,6 +22,10 @@ docker compose up -d          # Sobe PostgreSQL + Redis
 # Desenvolvimento
 npm run dev:api               # API em http://localhost:4000
 npm run dev:web               # Frontend em http://localhost:5173
+
+# Qualidade
+npm test                      # Vitest em todos os workspaces
+npm run typecheck             # tsc --noEmit em todos os workspaces
 
 # Banco de dados
 npm run db:migrate            # Roda migrações Prisma

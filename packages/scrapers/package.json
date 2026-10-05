@@ -1,15 +1,17 @@
 {
-  "name": "scrapers",
+  "name": "@locfly/scrapers",
   "version": "1.0.0",
   "description": "LocFly scrapers para locadoras brasileiras",
   "main": "src/index.ts",
   "type": "commonjs",
   "scripts": {
-    "test:localiza": "ts-node src/scrapers/localiza.ts",
-    "test:movida": "ts-node src/scrapers/movida.ts",
-    "test:unidas": "ts-node src/scrapers/unidas.ts",
-    "test:foco": "ts-node src/scrapers/foco.ts",
-    "test:all": "ts-node src/index.ts"
+    "test:localiza": "tsx src/scrapers/localiza.ts",
+    "test:movida": "tsx src/scrapers/movida.ts",
+    "test:unidas": "tsx src/scrapers/unidas.ts",
+    "test:foco": "tsx src/scrapers/foco.ts",
+    "test:all": "tsx src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "axios": "^1.9.0",
@@ -20,11 +22,14 @@
     "playwright": "^1.60.0",
     "playwright-core": "^1.60.0",
     "playwright-extra": "^4.3.6",
-    "puppeteer-extra-plugin-stealth": "^2.11.2"
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "@locfly/shared": "*",
+    "pino": "^10.3.1",
+    "pino-pretty": "^13.1.3"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",
-    "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
-  }
+  },
+  "types": "src/index.ts"
 }

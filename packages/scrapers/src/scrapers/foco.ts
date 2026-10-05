@@ -1,5 +1,6 @@
 import { ScraperParams, ScrapedOffer } from '../types';
 import { newContext, findVehicleArray, rawToOffer } from '../browser';
+import { logger as log, reportError } from '../logger';
 
 // Store codes from reservas.aluguefoco.com.br/api/depots (depotsOptions value field)
 const FOCO_CODES: Record<string, string> = {
@@ -159,7 +160,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
   const deepLink = buildDeepLink(storeCode, params.startDate, params.endDate);
   const veiculosUrl = buildVeiculosUrl(storeCode, params.startDate, params.endDate);
 
-  console.log(`[FOCO] loja: ${storeCode} para "${params.location}"`);
+  log.info(`[FOCO] loja: ${storeCode} para "${params.location}"`);
 
   const context = await newContext();
   try {
@@ -176,7 +177,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
         const json = await res.json() as unknown;
         const arr = findVehicleArray(json);
         if (arr && arr.length > 0) {
-          console.log(`[FOCO] 🎯 ${arr.length} via API JSON (${url.slice(url.lastIndexOf('/'), url.length).slice(0, 60)})`);
+          log.info(`[FOCO] 🎯 ${arr.length} via API JSON (${url.slice(url.lastIndexOf('/'), url.length).slice(0, 60)})`);
           for (const v of arr) {
             const offer = rawToOffer(v, 'FOCO', deepLink, mapGroupToCategory);
             if (offer) {
@@ -202,7 +203,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
 
     // 1ª prioridade: dados capturados via API intercept
     if (apiOffers.length > 0) {
-      console.log(`[FOCO] ✓ ${apiOffers.length} ofertas reais via API (${storeCode})`);
+      log.info(`[FOCO] ✓ ${apiOffers.length} ofertas reais via API (${storeCode})`);
       return apiOffers; // inferCategoryFromModel already applied per-offer above
     }
 
@@ -238,7 +239,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     }, deepLink);
 
     if (nextDataOffers.length > 0) {
-      console.log(`[FOCO] ✓ ${nextDataOffers.length} ofertas via __NEXT_DATA__ (${storeCode})`);
+      log.info(`[FOCO] ✓ ${nextDataOffers.length} ofertas via __NEXT_DATA__ (${storeCode})`);
       return applyModelCorrections(nextDataOffers);
     }
 
@@ -315,7 +316,7 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
         seats: o.seats,
         deepLink,
       }));
-      console.log(`[FOCO] ✓ ${offers.length} ofertas via DOM scraping (${storeCode})`);
+      log.info(`[FOCO] ✓ ${offers.length} ofertas via DOM scraping (${storeCode})`);
       return applyModelCorrections(offers);
     }
 
@@ -324,14 +325,14 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     if (bodyText.includes('Por: R$') && bodyText.includes('Grupo')) {
       const offers = parseVehiclesFromText(bodyText, deepLink);
       if (offers.length > 0) {
-        console.log(`[FOCO] ✓ ${offers.length} ofertas via text parsing (${storeCode})`);
+        log.info(`[FOCO] ✓ ${offers.length} ofertas via text parsing (${storeCode})`);
         return applyModelCorrections(offers);
       }
     }
 
-    console.log(`[FOCO] ✗ sem dados reais — usando frota de referência (${storeCode})`);
+    log.info(`[FOCO] ✗ sem dados reais — usando frota de referência (${storeCode})`);
   } catch (err) {
-    console.error(`[FOCO] erro: ${err instanceof Error ? err.message : err}`);
+    reportError(err, { provider: 'FOCO', location: params.location });
   } finally {
     await context.close();
   }

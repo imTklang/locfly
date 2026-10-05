@@ -1,9 +1,7 @@
+import { Sentry } from './instrument'; // deve ser o primeiro import (carrega .env e inicializa o Sentry)
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import dotenv from 'dotenv';
-
-dotenv.config();
 
 import { logger } from './logger';
 import authRoutes from './routes/auth';
@@ -35,6 +33,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 app.use('/api/alerts', alertRoutes);
+
+Sentry.setupExpressErrorHandler(app);
 
 app.listen(port, () => {
   logger.info(`LocFly API rodando em http://localhost:${port}`);

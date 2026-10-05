@@ -3,7 +3,7 @@ import { prisma } from '../../db'
 import { redisConnection } from '../connection'
 import { emailQueue } from '../emailQueue'
 import { logger } from '../../logger'
-import { runAllScrapers } from '../../../../../packages/scrapers/src/index'
+import { runAllScrapers } from '@locfly/scrapers'
 
 const CHECK_DATE_RANGE_DAYS = 7
 
