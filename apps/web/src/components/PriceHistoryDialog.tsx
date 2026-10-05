@@ -19,9 +19,10 @@ const PAD = { l: 8, r: 8, t: 12, b: 12 };
 export function PriceChart({ history }: { history: PriceHistory }) {
   const { points, min, max } = history;
   const lo = min ?? 0;
-  const span = Math.max((max ?? 0) - lo, 1);
+  const span = (max ?? 0) - lo;
   const x = (i: number) => PAD.l + (points.length === 1 ? (W - PAD.l - PAD.r) / 2 : (i / (points.length - 1)) * (W - PAD.l - PAD.r));
-  const y = (p: number) => PAD.t + (1 - (p - lo) / span) * (H - PAD.t - PAD.b);
+  // sem variação, a linha fica no meio do gráfico (e não colada embaixo)
+  const y = (p: number) => (span === 0 ? H / 2 : PAD.t + (1 - (p - lo) / span) * (H - PAD.t - PAD.b));
   const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.price).toFixed(1)}`).join(' ');
   const summary = `Preço de ${brl(points[0]!.price)} a ${brl(points[points.length - 1]!.price)} em ${points.length} consultas; mínimo ${brl(lo)}, máximo ${brl(max ?? lo)}.`;
 
