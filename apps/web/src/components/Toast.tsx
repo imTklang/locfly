@@ -41,7 +41,7 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, removeToast }: ToastContainerProps) {
   return (
-    <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none">
+    <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none">
       <AnimatePresence>
         {toasts.map(t => (
           <motion.div
@@ -56,7 +56,8 @@ export function ToastContainer({ toasts, removeToast }: ToastContainerProps) {
             <span className="text-sm text-white/90 flex-1">{t.message}</span>
             <button
               onClick={() => removeToast(t.id)}
-              className="text-white/30 hover:text-white transition-colors"
+              aria-label="Fechar aviso"
+              className="text-white/60 hover:text-white transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>

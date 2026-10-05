@@ -74,6 +74,27 @@ packages/
 | Unidas | HTTP direto na API interna (`apikey` obtida da home) | Cotação real por cidade/data; fallback estimado se falhar |
 | Foco | HTTP direto: `/api/depots` (loja) + `__NEXT_DATA__` de `/veiculos` | Cotação real por cidade/data (`price` padrão + `prepaidPrice`); fallback estimado se falhar |
 
+## Front (demonstração)
+
+```bash
+docker compose up -d && npm run dev      # Postgres + Redis, depois API, worker e front (http://localhost:5173)
+npm run e2e -w web                        # e2e (Playwright) com a API simulada: rápido e sem depender das locadoras
+E2E_LIVE=1 npm run e2e -w web -- live     # fluxo real: cadastro → busca em Guarulhos → favoritar (stack completa no ar)
+npx playwright install chromium           # uma vez, para o e2e
+```
+
+- **Busca**: resultados chegam à medida que cada locadora responde (etiqueta de progresso por locadora), com comparativo
+  "menor preço por locadora", filtros e ordenação no cliente, preço por diária e total do período, valor pré-pago (Foco)
+  e histórico de preço por oferta. Valores estimados ficam ocultos por padrão (há um seletor nos filtros).
+- **Conta**: sessão por cookie `httpOnly` (o front não guarda credencial no navegador). Telas de entrar, cadastro,
+  recuperar/redefinir senha, confirmar e-mail e painel (favoritos, alertas com datas, trocar senha, excluir conta).
+  Sem servidor de e-mail, os links de confirmação/redefinição aparecem no **log do worker** (`npm run dev:worker`).
+- **Status** (`/status`): resultado do canário por locadora.
+- **Acessibilidade**: os e2e rodam o axe (WCAG 2.1 AA) em todas as telas principais; labels associados, foco gerenciado
+  nos diálogos, `aria-live` no progresso da busca e contraste de texto verificado.
+- **macOS**: o lockfile original só tinha os binários nativos do Linux (Vite/Rolldown, Lightning CSS, Tailwind); os de
+  macOS estão declarados como `optionalDependencies` do front para o Vite subir em qualquer Mac.
+
 ## Busca (API)
 
 A busca é assíncrona: a API responde na hora e o **worker** (processo separado) roda os scrapers, gravando as ofertas de

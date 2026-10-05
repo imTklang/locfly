@@ -1,39 +1,24 @@
-import { create } from 'zustand'
+import { create } from 'zustand';
+import { emptyFilters, type OfferFilters, type SortKey } from '../lib/offers';
 
-type Category = 'ECONOMICO' | 'INTERMEDIARIO' | 'SUV' | 'LUXO' | 'VAN' | ''
-
-interface SearchParams {
-  location: string
-  startDate: string
-  endDate: string
+/** Estado de UI da tela de resultados (filtros aplicados no cliente, sem nova busca). */
+interface SearchUiState {
+  filters: OfferFilters;
+  sort: SortKey;
+  /** única opção que depende do servidor: incluir ofertas estimadas (frota de referência) */
+  includeEstimated: boolean;
+  setFilters: (filters: Partial<OfferFilters>) => void;
+  resetFilters: () => void;
+  setSort: (sort: SortKey) => void;
+  setIncludeEstimated: (v: boolean) => void;
 }
 
-interface SearchFilters {
-  maxPrice: number | null
-  transmission: string | null
-  category: Category
-  providers: string[]
-}
-
-interface SearchState {
-  params: SearchParams
-  filters: SearchFilters
-  setParams: (params: Partial<SearchParams>) => void
-  setFilters: (filters: Partial<SearchFilters>) => void
-  resetFilters: () => void
-}
-
-const defaultFilters: SearchFilters = {
-  maxPrice: null,
-  transmission: null,
-  category: '',
-  providers: [],
-}
-
-export const useSearchStore = create<SearchState>((set) => ({
-  params: { location: '', startDate: '', endDate: '' },
-  filters: defaultFilters,
-  setParams: (params) => set((s) => ({ params: { ...s.params, ...params } })),
+export const useSearchStore = create<SearchUiState>((set) => ({
+  filters: emptyFilters,
+  sort: 'price-asc',
+  includeEstimated: false,
   setFilters: (filters) => set((s) => ({ filters: { ...s.filters, ...filters } })),
-  resetFilters: () => set({ filters: defaultFilters }),
-}))
+  resetFilters: () => set({ filters: emptyFilters }),
+  setSort: (sort) => set({ sort }),
+  setIncludeEstimated: (includeEstimated) => set({ includeEstimated }),
+}));

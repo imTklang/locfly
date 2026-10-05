@@ -56,12 +56,17 @@ describe('cadastro e sessão', () => {
   });
 
   it('o banco guarda só o hash do token e enfileira o e-mail de confirmação', async () => {
+    await emailQueue.pause(); // se houver um worker rodando, ele consumiria o job antes de o teste olhar a fila
+    try { await checkTokenHashAndQueue(); } finally { await emailQueue.resume(); }
+  });
+
+  async function checkTokenHashAndQueue() {
     const u = await register('hash');
     expect(await prisma.session.findFirst({ where: { tokenHash: u.token } })).toBeNull();
     expect(await prisma.session.findFirst({ where: { tokenHash: hashToken(u.token) } })).not.toBeNull();
-    const jobs = (await emailQueue.getJobs(['waiting', 'delayed', 'active'])).filter((j) => j.data.to === u.email);
+    const jobs = (await emailQueue.getJobs(['waiting', 'paused', 'delayed', 'active'])).filter((j) => j.data.to === u.email);
     expect(jobs[0]?.data.kind).toBe('verify-email');
-  });
+  }
 
   it('valida cadastro: senha fraca, e-mail inválido, duplicado (sem diferenciar caixa)', async () => {
     expect((await call('/api/auth/register', { body: { name: 'Fulano', email: mail('fraca'), password: 'password1' } })).body.error).toMatch(/comum/);
