@@ -6,6 +6,8 @@ import helmet from 'helmet';
 import { logger } from './logger';
 import authRoutes from './routes/auth';
 import searchRoutes from './routes/search';
+import searchesRoutes from './routes/searches';
+import historyRoutes from './routes/history';
 import bookmarkRoutes from './routes/bookmarks';
 import alertRoutes from './routes/alerts';
 
@@ -30,31 +32,23 @@ app.get('/status', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-app.use('/api/search', searchRoutes);
+app.use('/api/search', searchRoutes); // legada (síncrona) — o front novo usa /api/searches
+app.use('/api/searches', searchesRoutes);
+app.use('/api/history', historyRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 app.use('/api/alerts', alertRoutes);
 
 Sentry.setupExpressErrorHandler(app);
 
+// Erros não tratados (Express 5 encaminha rejeições de handlers async para cá)
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  logger.error({ err }, '[http] erro não tratado');
+  if (res.headersSent) return;
+  res.status(500).json({ error: 'Erro interno. Tente novamente em instantes.' });
+});
+
 app.listen(port, () => {
   logger.info(`LocFly API rodando em http://localhost:${port}`);
-
-  // Inicializa filas BullMQ (não bloqueia server startup)
-  Promise.all([
-    import('./queue/alertQueue'),
-    import('./queue/emailQueue'),
-  ]).then(async ([{ alertQueue }]) => {
-    try {
-      await alertQueue.add('check-alerts', {}, {
-        repeat: { pattern: '*/30 * * * *' },
-      });
-      logger.info('BullMQ: job de alertas agendado (a cada 30 min)');
-    } catch (err) {
-      logger.warn({ err }, 'BullMQ: falha ao agendar job — Redis disponível?');
-    }
-  }).catch((err: Error) => {
-    logger.warn({ err }, 'BullMQ: falha ao importar queues');
-  });
 });
 
 export default app;

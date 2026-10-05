@@ -1,14 +1,5 @@
-import { Queue, Worker } from 'bullmq'
-import { redisConnection } from './connection'
-import { checkAlerts } from './jobs/checkAlerts'
-import { logger } from '../logger'
+import { Queue } from 'bullmq';
+import { redisConnection } from './connection';
 
-export const alertQueue = new Queue('price-alerts', { connection: redisConnection })
-
-export const alertWorker = new Worker('price-alerts', checkAlerts, {
-  connection: redisConnection,
-})
-
-alertWorker.on('failed', (job, err) => {
-  logger.error({ jobId: job?.id, err }, '[alertWorker] job falhou')
-})
+export const ALERT_QUEUE = 'price-alerts';
+export const alertQueue = new Queue(ALERT_QUEUE, { connection: redisConnection });

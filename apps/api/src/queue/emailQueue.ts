@@ -1,8 +1,8 @@
-import { Queue, Worker, type Job } from 'bullmq'
+import { Queue, type Job } from 'bullmq'
 import { redisConnection } from './connection'
 import { logger } from '../logger'
 
-interface PriceAlertEmailJob {
+export interface PriceAlertEmailJob {
   to: string
   userName: string | null
   location: string
@@ -10,7 +10,7 @@ interface PriceAlertEmailJob {
   offers: Array<{ provider: string; model: string; price: number; deepLink: string }>
 }
 
-async function sendPriceAlertEmail(job: Job<PriceAlertEmailJob>): Promise<void> {
+export async function sendPriceAlertEmail(job: Job<PriceAlertEmailJob>): Promise<void> {
   const { to, userName, location, targetPrice, offers } = job.data
   // TODO: integrar serviço de e-mail (Resend / Nodemailer)
   logger.info(
@@ -19,16 +19,8 @@ async function sendPriceAlertEmail(job: Job<PriceAlertEmailJob>): Promise<void> 
   )
 }
 
-export const emailQueue = new Queue<PriceAlertEmailJob>('email-dispatch', {
+export const EMAIL_QUEUE = 'email-dispatch'
+
+export const emailQueue = new Queue<PriceAlertEmailJob>(EMAIL_QUEUE, {
   connection: redisConnection,
-})
-
-export const emailWorker = new Worker<PriceAlertEmailJob>(
-  'email-dispatch',
-  sendPriceAlertEmail,
-  { connection: redisConnection },
-)
-
-emailWorker.on('failed', (job, err) => {
-  logger.error({ jobId: job?.id, err }, '[emailWorker] job falhou')
 })
