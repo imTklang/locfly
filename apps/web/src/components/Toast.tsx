@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, XCircle, Info, X } from 'lucide-react';
+import { CheckCircle2, Info, X, XCircle } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -10,9 +10,9 @@ export interface ToastItem {
 }
 
 const ICONS = {
-  success: <CheckCircle className="h-4 w-4 text-green-400 shrink-0" />,
-  error: <XCircle className="h-4 w-4 text-red-400 shrink-0" />,
-  info: <Info className="h-4 w-4 text-[#0070F3] shrink-0" />,
+  success: <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" aria-hidden />,
+  error: <XCircle className="h-4 w-4 shrink-0 text-bad" aria-hidden />,
+  info: <Info className="h-4 w-4 shrink-0 text-ink-2" aria-hidden />,
 };
 
 interface ToastContainerProps {
@@ -22,25 +22,21 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, removeToast }: ToastContainerProps) {
   return (
-    <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-5 right-5 z-[100] flex flex-col gap-2">
       <AnimatePresence>
-        {toasts.map(t => (
+        {toasts.map((t) => (
           <motion.div
             key={t.id}
-            initial={{ opacity: 0, x: 60, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 60, scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/10 bg-[#111] px-4 py-3 shadow-2xl min-w-[220px] max-w-[320px]"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-auto flex min-w-[240px] max-w-[340px] items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-pop"
           >
             {ICONS[t.type]}
-            <span className="text-sm text-white/90 flex-1">{t.message}</span>
-            <button
-              onClick={() => removeToast(t.id)}
-              aria-label="Fechar aviso"
-              className="text-white/60 hover:text-white transition-colors"
-            >
-              <X className="h-3.5 w-3.5" />
+            <span className="flex-1 text-sm text-ink">{t.message}</span>
+            <button onClick={() => removeToast(t.id)} aria-label="Fechar aviso" className="rounded p-0.5 text-muted hover:text-ink">
+              <X className="h-3.5 w-3.5" aria-hidden />
             </button>
           </motion.div>
         ))}

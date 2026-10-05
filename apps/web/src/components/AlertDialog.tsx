@@ -43,10 +43,10 @@ export function AlertDialog({ open, onOpenChange, defaults, onCreated }: Props) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border border-white/10 bg-[#0e0e0e] text-white sm:max-w-sm">
+      <DialogContent className="gap-5 rounded-3xl border border-line bg-surface p-6 text-ink sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg"><Bell className="h-5 w-5 text-[#4da3ff]" aria-hidden />Criar alerta de preço</DialogTitle>
-          <DialogDescription className="text-white/70">Avisamos por e-mail quando houver oferta real abaixo do seu preço alvo.</DialogDescription>
+          <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold"><Bell className="h-5 w-5" aria-hidden />Criar alerta de preço</DialogTitle>
+          <DialogDescription className="text-muted">Avisamos por e-mail quando houver oferta real abaixo do seu preço alvo.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4">
@@ -54,19 +54,19 @@ export function AlertDialog({ open, onOpenChange, defaults, onCreated }: Props) 
           <Field label="Local" value={location} onChange={(e) => setLocation(e.target.value)} required minLength={2} placeholder="Ex.: Guarulhos" />
           <Field label="Preço alvo (R$ por dia)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} required placeholder="Ex.: 120" />
           <div>
-            <label htmlFor="alert-category" className="mb-1.5 block text-sm font-medium text-white/80">Categoria (opcional)</label>
-            <select id="alert-category" value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded-xl border border-white/15 bg-[#0e0e0e] px-3 py-3 text-sm outline-none focus:border-[#0070F3] focus-visible:ring-2 focus-visible:ring-[#0070F3]">
+            <label htmlFor="alert-category" className="label">Categoria (opcional)</label>
+            <select id="alert-category" value={category} onChange={(e) => setCategory(e.target.value)} className="field">
               <option value="">Qualquer categoria</option>
               {Object.entries(CATEGORY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           {hasDates && (
-            <label className="flex items-start gap-2 text-sm text-white/80">
-              <input type="checkbox" checked={useDates} onChange={(e) => setUseDates(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0070F3]" />
+            <label className="flex items-start gap-2.5 text-sm text-ink-2">
+              <input type="checkbox" checked={useDates} onChange={(e) => setUseDates(e.target.checked)} className="mt-0.5 h-4 w-4 accent-ink" />
               <span>Monitorar só estas datas ({formatDateBR(defaults!.startDate!)} → {formatDateBR(defaults!.endDate!)})</span>
             </label>
           )}
-          <button type="submit" disabled={create.isPending} className="w-full rounded-xl bg-[#0060D9] py-3 text-sm font-semibold transition-colors hover:bg-[#0052B8] disabled:opacity-50">
+          <button type="submit" disabled={create.isPending} className="btn-primary w-full py-3">
             {create.isPending ? 'Salvando…' : 'Criar alerta'}
           </button>
         </form>

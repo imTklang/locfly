@@ -61,7 +61,7 @@ export default function Register() {
         <Field label="Nome" autoComplete="name" value={form.name} onChange={set('name')} error={errors.name} placeholder="Seu nome" />
         <Field label="E-mail" type="email" autoComplete="email" value={form.email} onChange={set('email')} error={errors.email} placeholder="seu@email.com" />
         <Field label="Senha" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} error={errors.password} hint="Mínimo de 8 caracteres. Evite senhas comuns." placeholder="Crie uma senha" />
-        <button type="submit" disabled={pending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0060D9] py-3 text-sm font-semibold transition-all hover:bg-[#0052B8] disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn-primary w-full py-3">
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Criar conta
         </button>
       </form>

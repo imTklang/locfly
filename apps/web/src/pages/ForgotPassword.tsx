@@ -33,12 +33,12 @@ export default function ForgotPassword() {
       {sent ? (
         <>
           <FormSuccess message="Se existir uma conta com esse e-mail, enviamos o link de redefinição. Ele vale por 1 hora." />
-          {import.meta.env.DEV && <p className="text-xs text-white/60">Modo demonstração: sem servidor de e-mail configurado, o link aparece no log do worker (<code>npm run dev:worker</code>).</p>}
+          {import.meta.env.DEV && <p className="text-xs text-muted">Modo demonstração: sem servidor de e-mail configurado, o link aparece no log do worker (<code>npm run dev:worker</code>).</p>}
         </>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4">
           <Field label="E-mail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" />
-          <button type="submit" disabled={pending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0060D9] py-3 text-sm font-semibold transition-all hover:bg-[#0052B8] disabled:opacity-60">
+          <button type="submit" disabled={pending} className="btn-primary w-full py-3">
             {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Enviar link
           </button>
         </form>

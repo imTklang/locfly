@@ -26,10 +26,10 @@ export default function VerifyEmail() {
 
   return (
     <AuthLayout title="Confirmação de e-mail" footer={<Link to="/dashboard" className={linkClass}>Ir para o meu painel</Link>}>
-      <div role="status" className="flex items-start gap-3 text-sm text-white/90">
+      <div role="status" className="flex items-start gap-3 text-[15px] text-ink">
         {state.kind === 'loading' && <><Loader2 className="mt-0.5 h-5 w-5 animate-spin" aria-hidden />Confirmando…</>}
-        {state.kind === 'ok' && <><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-300" aria-hidden />E-mail confirmado! Agora você receberá os avisos dos seus alertas de preço.</>}
-        {state.kind === 'error' && <><XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" aria-hidden />{state.message} Entre no painel para pedir um novo link.</>}
+        {state.kind === 'ok' && <><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-ok" aria-hidden />E-mail confirmado! Agora você receberá os avisos dos seus alertas de preço.</>}
+        {state.kind === 'error' && <><XCircle className="mt-0.5 h-5 w-5 shrink-0 text-bad" aria-hidden />{state.message} Entre no painel para pedir um novo link.</>}
       </div>
     </AuthLayout>
   );

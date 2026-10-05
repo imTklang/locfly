@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SiteFooter } from '../components/SiteFooter';
 import { SiteNav } from '../components/SiteNav';
 import { useTitle } from '../hooks/useTitle';
 
@@ -28,23 +29,24 @@ export default function Legal({ page }: { page: keyof typeof CONTENT }) {
   const { title, sections } = CONTENT[page];
   useTitle(title);
   return (
-    <div className="min-h-screen bg-[#050505] text-[#FAFAFA]">
+    <div className="flex min-h-screen flex-col">
       <SiteNav />
-      <main className="mx-auto max-w-3xl px-6 py-12">
-        <h1 className="mb-2 text-3xl font-bold">{title}</h1>
-        <p className="mb-10 text-sm text-white/70">Projeto de demonstração · texto ilustrativo</p>
-        <div className="space-y-8">
+      <main className="mx-auto w-full max-w-[720px] flex-1 px-5 py-12 sm:px-8 sm:py-16">
+        <p className="eyebrow mb-2">Projeto de demonstração · texto ilustrativo</p>
+        <h1 className="mb-12 text-4xl font-bold sm:text-5xl">{title}</h1>
+        <div className="space-y-10">
           {sections.map(([heading, body]) => (
             <section key={heading}>
-              <h2 className="mb-2 text-lg font-semibold">{heading}</h2>
-              <p className="leading-relaxed text-white/80">{body}</p>
+              <h2 className="mb-2 text-xl font-bold">{heading}</h2>
+              <p className="leading-relaxed text-ink-2">{body}</p>
             </section>
           ))}
         </div>
-        <p className="mt-12 text-sm text-white/70">
-          <Link to="/" className="text-[#6db3ff] underline underline-offset-2 hover:text-white">Voltar ao início</Link>
+        <p className="mt-14 text-sm">
+          <Link to="/" className="font-semibold underline decoration-signal decoration-2 underline-offset-4">Voltar ao início</Link>
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

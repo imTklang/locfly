@@ -1,21 +1,17 @@
-import { ExternalLink, Heart, LineChart } from 'lucide-react';
+import { ArrowUpRight, Heart, LineChart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { brl, CATEGORY_LABELS, PROVIDER_LABELS } from '../lib/format';
 import { totalFor } from '../lib/offers';
 import type { Offer } from '../lib/schemas';
 
-const PROVIDER_COLORS: Record<string, string> = {
-  MOVIDA: 'bg-blue-500/25 text-blue-200',
-  UNIDAS: 'bg-orange-500/25 text-orange-200',
-  FOCO: 'bg-purple-500/25 text-purple-200',
-  LOCALIZA: 'bg-green-500/25 text-green-200',
-};
+/** Ponto de cor que identifica a locadora (só um acento; o resto do cartão segue a identidade do LocFly). */
+const PROVIDER_DOT: Record<string, string> = { LOCALIZA: '#2e8b57', MOVIDA: '#2f6fdb', UNIDAS: '#e58a00', FOCO: '#8a4fd3' };
 
 interface Props {
   offer: Offer;
   /** null oculta o total (favoritos não têm período) */
   days: number | null;
-  /** texto auxiliar (ex.: "Preço de há 2 h") */
+  /** texto auxiliar (ex.: "Consultado há 2 h") */
   note?: string;
   isBookmarked?: boolean;
   isBest?: boolean;
@@ -26,80 +22,71 @@ interface Props {
 export function CarOfferCard({ offer, days, note, isBookmarked = false, isBest = false, onBookmark, onHistory }: Props) {
   const provider = PROVIDER_LABELS[offer.provider] ?? offer.provider;
   const estimated = offer.source === 'ESTIMATED';
+  const specs = [CATEGORY_LABELS[offer.category] ?? offer.category, offer.transmission, offer.hasAC ? 'Ar-cond.' : null, offer.seats ? `${offer.seats} lugares` : null].filter(Boolean);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
       aria-label={`${offer.model}, ${provider}, ${brl(offer.price)} por dia`}
-      className={`group relative overflow-hidden rounded-2xl border bg-white/5 transition-all hover:border-white/25 ${isBest ? 'border-[#0070F3]/60 shadow-[0_0_30px_-10px_#0070F3]' : 'border-white/10'}`}
+      className={`group flex flex-col overflow-hidden rounded-(--radius-card) border bg-surface transition-shadow hover:shadow-card ${isBest ? 'border-ink' : 'border-line'}`}
     >
-      <div className="relative h-44 overflow-hidden bg-gradient-to-b from-white/[0.07] to-[#111]">
+      <div className="relative aspect-[16/10] bg-sand">
         {offer.imageUrl ? (
-          <img src={offer.imageUrl} alt="" loading="lazy" className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105" />
+          <img src={offer.imageUrl} alt="" loading="lazy" className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.03]" />
         ) : (
-          <div aria-hidden className="flex h-full w-full items-center justify-center text-4xl opacity-30">🚗</div>
+          <div aria-hidden className="flex h-full w-full items-center justify-center font-display text-5xl font-bold text-sand-2">{provider[0]}</div>
         )}
-
-        <span className={`absolute bottom-3 left-3 rounded-full px-2.5 py-0.5 text-xs font-semibold ${PROVIDER_COLORS[offer.provider] ?? 'bg-white/20 text-white'}`}>{provider}</span>
-        {isBest && <span className="absolute left-3 top-3 rounded-full bg-[#0060D9] px-2.5 py-0.5 text-xs font-semibold text-white">Menor preço</span>}
-        {estimated && <span className="absolute bottom-3 right-3 rounded-full bg-amber-500/90 px-2.5 py-0.5 text-xs font-semibold text-black" title="Valor de referência, não é uma cotação real">Estimada</span>}
-
+        {isBest && <span className="tag absolute left-3 top-3 bg-signal text-ink">Menor preço</span>}
+        {estimated && <span title="Valor de referência, não é uma cotação real" className="tag absolute bottom-3 left-3 bg-warn-soft text-warn">Estimada</span>}
         {onBookmark && (
           <button
             onClick={() => onBookmark(offer)}
             aria-pressed={isBookmarked}
             aria-label={isBookmarked ? `Remover ${offer.model} dos favoritos` : `Favoritar ${offer.model}`}
-            className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-sm transition-all ${isBookmarked ? 'bg-red-500 text-white' : 'bg-black/50 text-white/80 hover:text-white'}`}
+            className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${isBookmarked ? 'border-ink bg-ink text-paper' : 'border-line bg-surface text-ink hover:bg-sand'}`}
           >
             <Heart className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} aria-hidden />
           </button>
         )}
       </div>
 
-      <div className="p-4">
-        <div className="mb-2 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="font-semibold leading-snug">{offer.model}</h3>
-            <p className="text-xs text-white/70">{CATEGORY_LABELS[offer.category] ?? offer.category}</p>
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="text-lg font-bold text-[#4da3ff]">{brl(offer.price)}</p>
-            <p className="text-xs text-white/70">por dia</p>
-          </div>
-        </div>
-
-        <div className="mb-3 flex flex-wrap gap-2 text-xs text-white/75">
-          {offer.transmission && <span className="rounded-full border border-white/15 px-2 py-0.5">{offer.transmission}</span>}
-          {offer.hasAC && <span className="rounded-full border border-white/15 px-2 py-0.5">Ar-cond.</span>}
-          {offer.seats && <span className="rounded-full border border-white/15 px-2 py-0.5">{offer.seats} lugares</span>}
-        </div>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
+          <span className="h-2 w-2 rounded-full" style={{ background: PROVIDER_DOT[offer.provider] ?? 'var(--color-muted)' }} aria-hidden />
+          {provider}
+        </p>
+        <h3 className="mt-1.5 text-[19px] font-bold leading-snug">{offer.model}</h3>
+        <p className="mt-1 text-sm text-muted">{specs.join(' · ')}</p>
 
         {offer.prepaidPrice !== null && (
-          <p className="mb-3 rounded-lg bg-green-500/10 px-3 py-1.5 text-xs text-green-200">
+          <p className="mt-3 rounded-lg bg-signal-soft px-3 py-1.5 text-[13px] text-ink">
             Pagando antecipado: <strong>{brl(offer.prepaidPrice)}</strong> por dia
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-white/75">
-            {days !== null ? <>Total ({days} dia{days > 1 ? 's' : ''}): <span className="font-semibold text-white">{brl(totalFor(offer, days))}</span></> : note}
-          </p>
-          <div className="flex items-center gap-2">
+        {/* linha pontilhada, como a picote de um bilhete */}
+        <div className="mt-auto pt-5">
+          <div className="border-t border-dashed border-line-strong pt-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="tnum whitespace-nowrap font-display text-[28px] font-bold leading-none">
+                {brl(offer.price)} <span className="font-sans text-sm font-medium text-muted">/dia</span>
+              </p>
+              <p className="mt-2 text-[13px] text-ink-2">
+                {days !== null ? <>Total ({days} dia{days > 1 ? 's' : ''}): <strong className="tnum text-ink">{brl(totalFor(offer, days))}</strong></> : note}
+              </p>
+            </div>
             {onHistory && (
-              <button onClick={() => onHistory(offer)} aria-label={`Ver histórico de preço de ${offer.model}`} className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+              <button onClick={() => onHistory(offer)} aria-label={`Ver histórico de preço de ${offer.model}`} className="btn-outline h-9 w-9 shrink-0 !px-0">
                 <LineChart className="h-4 w-4" aria-hidden />
               </button>
             )}
-            <a
-              href={offer.deepLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Reservar ${offer.model} na ${provider} (abre em nova aba)`}
-              className="flex items-center gap-1.5 rounded-xl bg-[#0060D9] px-4 py-2 text-xs font-semibold transition-colors hover:bg-[#0052B8]"
-            >
-              Reservar <ExternalLink className="h-3 w-3" aria-hidden />
-            </a>
+          </div>
+          <a href={offer.deepLink} target="_blank" rel="noopener noreferrer" aria-label={`Reservar ${offer.model} na ${provider} (abre em nova aba)`} className="btn-primary mt-4 w-full">
+            Reservar <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
           </div>
         </div>
       </div>

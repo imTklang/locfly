@@ -1,28 +1,26 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { Logo } from './Logo';
+import { RouteIllustration } from './RouteIllustration';
 
-/** Casca das telas de autenticação (entrar, cadastro, recuperar senha…). */
+/** Casca das telas de conta: formulário à esquerda; no desktop, uma ilustração à direita. */
 export function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#050505] px-4 text-[#FAFAFA]">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#001d3d] to-transparent opacity-60 blur-[120px]" />
-      <div className="relative w-full max-w-md">
-        <Link to="/" className="mb-10 flex items-center justify-center gap-2" aria-label="LocFly — página inicial">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070F3] to-[#0055B8] shadow-lg">
-            <Zap className="h-4 w-4 text-white" aria-hidden />
-          </div>
-          <span className="text-xl font-bold text-white/90">LocFly</span>
-        </Link>
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
-          <h1 className="mb-1 text-2xl font-bold">{title}</h1>
-          {subtitle && <p className="mb-8 text-sm text-white/70">{subtitle}</p>}
+    <main className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="flex flex-col px-5 py-8 sm:px-10">
+        <Logo />
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
+          <h1 className="text-[34px] font-bold leading-[1.1]">{title}</h1>
+          {subtitle && <p className="mb-8 mt-3 text-[15px] text-muted">{subtitle}</p>}
+          {!subtitle && <div className="mb-8" />}
           {children}
-          {footer && <div className="mt-6 text-center text-sm text-white/70">{footer}</div>}
+          {footer && <div className="mt-8 text-sm text-ink-2">{footer}</div>}
         </div>
       </div>
+      <aside aria-hidden="true" className="hidden items-center justify-center border-l border-line bg-sand p-12 lg:flex">
+        <RouteIllustration className="h-auto w-full max-w-[460px]" />
+      </aside>
     </main>
   );
 }
 
-export const linkClass = 'text-[#6db3ff] underline underline-offset-2 hover:text-white focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#0070F3]';
+export const linkClass = 'font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4 hover:bg-signal-soft';

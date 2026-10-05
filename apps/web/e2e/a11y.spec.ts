@@ -20,8 +20,7 @@ test('resultados da busca', async ({ page }) => {
   await mockApi(page, { phaseEveryPolls: 0 });
   await page.goto(search);
   await expect(page.getByRole('article')).toHaveCount(5, { timeout: 15_000 });
-  await page.getByRole('button', { name: /Filtros/ }).click();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(500);
   await scan(page, 'resultados');
 });
 test('histórico de preço (diálogo)', async ({ page }) => {

@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+// `VITE_API_URL=` (vazio) usa caminhos relativos (/api/...): é o modo de túnel, em que o Vite repassa /api para a API.
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
 /** Erro de API com o status HTTP e a mensagem (pt-BR) enviada pelo servidor. */
 export class ApiError extends Error {

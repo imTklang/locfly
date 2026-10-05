@@ -17,7 +17,7 @@ Na primeira vez, rode também `npx playwright install chromium` se for executar 
 
 ### Roteiro da demo (≈ 3 min)
 
-1. Abra http://localhost:5173, digite **Guarulhos** (as datas já vêm preenchidas) e clique em **Procurar**.
+1. Abra http://localhost:5173 e clique no campo **Onde**: aparecem os destinos populares. Digite uma inicial (**g**) e veja as cidades e aeroportos que começam com ela, afinando a cada letra (**guaru…**). Escolha com o mouse ou com ↑ ↓ Enter, mantenha as datas (já vêm preenchidas) e clique em **Procurar**.
 2. Veja as etiquetas por locadora (consultando → N ofertas) e os carros chegando aos poucos; o selo **Menor preço** e o
    comparativo por locadora; filtros, ordenação e o **total** do período.
 3. Abra o **histórico de preço** de uma oferta (ícone de gráfico). Ele cresce a cada busca repetida.
@@ -39,6 +39,7 @@ npm run test:int -w api          # integração (precisa de Postgres + Redis no 
 npm run e2e -w web               # e2e Playwright com a API simulada (rápido, sem depender das locadoras)
 E2E_LIVE=1 npm run e2e -w web -- live   # e2e real: cadastro → busca em Guarulhos → favoritar (stack no ar)
 npm run canary -w api            # busca real por locadora; código 1 se alguma falhar
+npm run locations:build -w @locfly/scrapers   # refaz o catálogo de cidades/aeroportos do autocomplete (usa os sites reais, ~2 min)
 
 make up | down | logs | ps       # Docker (Postgres + Redis)
 make db-reset                    # APAGA os dados locais e recria o banco do zero
@@ -87,6 +88,19 @@ packages/shared    tipos compartilhados
 A loja é resolvida dinamicamente pela própria locadora (aceita cidade, nome do aeroporto ou código IATA, como `GRU`).
 Cidade sem loja devolve vazio — nunca inventa frota. Toda resposta externa é validada com Zod; se um site mudar, o erro
 aparece em vez de dado errado. Cada oferta é `source: 'live'` (cotação real) ou `'estimated'` (referência, oculta por padrão).
+
+## Identidade visual e autocomplete
+
+- **Visual**: papel quente, tinta e um único laranja-sinalização (como placa de estrada); `Bricolage Grotesque` nos títulos e
+  `Hanken Grotesk` no texto; botões em pílula, cartões com borda fina, sem gradientes, brilhos nem vidro. Os tokens ficam em
+  `apps/web/src/index.css` (`@theme`) e os componentes de base (`btn-*`, `field`, `card`, `chip`) usam só eles. A logo e a
+  ilustração da home são SVG próprios (`Logo.tsx`, `RouteIllustration.tsx`). Uma única barra de rolagem: a da janela.
+- **Autocomplete de destino** (`CityCombobox`, padrão ARIA *combobox*): a lista aparece ao focar o campo (destinos populares)
+  e, a partir da inicial, mostra cidades e aeroportos que **começam** com o que foi digitado (sem acento, sem caixa), com a
+  parte digitada em negrito, o estado e quantas locadoras atendem o lugar. Aeroportos entram na busca pelo código IATA.
+- **Catálogo** (`packages/shared/src/locations.json`): 200+ cidades e 70+ aeroportos levantados nas listas de lojas das
+  quatro locadoras (letras a–z e cada cidade encontrada). A busca roda no navegador, sem rede. Refaça com
+  `npm run locations:build -w @locfly/scrapers` quando quiser atualizar.
 
 ## API
 

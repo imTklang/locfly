@@ -36,7 +36,7 @@ export default function ResetPassword() {
   if (!token) {
     return (
       <AuthLayout title="Link inválido" footer={<Link to="/forgot-password" className={linkClass}>Pedir um novo link</Link>}>
-        <p className="text-sm text-white/80">Este link de redefinição está incompleto. Peça um novo.</p>
+        <p className="text-sm text-ink-2">Este link de redefinição está incompleto. Peça um novo.</p>
       </AuthLayout>
     );
   }
@@ -51,7 +51,7 @@ export default function ResetPassword() {
           <form onSubmit={onSubmit} className="space-y-4">
             <Field label="Nova senha" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} hint="Mínimo de 8 caracteres." />
             <Field label="Confirmar nova senha" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} error={mismatch} />
-            <button type="submit" disabled={pending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0060D9] py-3 text-sm font-semibold transition-all hover:bg-[#0052B8] disabled:opacity-60">
+            <button type="submit" disabled={pending} className="btn-primary w-full py-3">
               {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Salvar nova senha
             </button>
           </form>

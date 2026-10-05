@@ -58,7 +58,7 @@ export default function Login() {
         <Field label="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} placeholder="seu@email.com" />
         <Field label="Senha" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} placeholder="Sua senha" />
         <div className="text-right text-sm"><Link to="/forgot-password" className={linkClass}>Esqueci minha senha</Link></div>
-        <button type="submit" disabled={pending} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0060D9] py-3 text-sm font-semibold transition-all hover:bg-[#0052B8] disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn-primary w-full py-3">
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Entrar
         </button>
       </form>

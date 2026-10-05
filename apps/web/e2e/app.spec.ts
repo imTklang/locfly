@@ -48,7 +48,8 @@ test.describe('busca', () => {
     await page.goto(searchUrl());
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('5 carros encontrados', { timeout: 15_000 });
 
-    await page.getByRole('button', { name: /Filtros/ }).click();
+    // no desktop os filtros ficam sempre visíveis (barra lateral)
+    await expect(page.getByRole('button', { name: /Filtros/ })).toBeHidden();
     await page.getByLabel('Categoria').selectOption('SUV');
     await expect(page.getByRole('article')).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 carros encontrados (5 no total)');
