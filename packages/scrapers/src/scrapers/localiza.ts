@@ -70,6 +70,7 @@ export function toOffers(ofertas: Oferta[]): ScrapedOffer[] {
     const nomes = g.veiculos.map(v => v.nome.trim()).filter(Boolean);
     return {
       provider: 'LOCALIZA' as const,
+      groupCode: g.codigoLocaliza,
       model: nomes.length ? nomes.slice(0, 3).join(', ') : g.nome,
       category: mapCategory(g.nome),
       price: Math.round(o.tarifa.valorDiaria * (1 + feePct / 100) * 100) / 100,

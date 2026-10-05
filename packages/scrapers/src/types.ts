@@ -17,6 +17,8 @@ export interface ScrapedOffer {
   price: number; // diária em BRL (tarifa padrão, paga na retirada)
   /** diária pré-paga (desconto cartão/pix), quando a locadora oferece */
   prepaidPrice?: number;
+  /** código do grupo na locadora (ex.: GX, AX) — identidade estável entre buscas */
+  groupCode?: string;
   transmission: string;
   hasAC: boolean;
   seats: number;

@@ -150,6 +150,7 @@ export function parseCards(html: string): Card[] {
 export function toOffers(cards: Card[]): ScrapedOffer[] {
   return cards.filter(c => isPublicGroup(c.groupName)).map(c => ({
     provider: 'MOVIDA' as const,
+    groupCode: c.group,
     model: c.model.replace(/,?\s*ou similar\s*$/i, '').trim(),
     category: mapCategory(c.groupName),
     price: Math.round(c.price * (1 + RENTAL_FEE_RATE) * 100) / 100,

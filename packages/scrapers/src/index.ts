@@ -6,7 +6,8 @@ import { scrapeFoco } from './scrapers/foco';
 import { closeBrowser } from './browser';
 import { logger as log, reportError } from './logger';
 export { setErrorReporter } from './logger';
-export type { ScrapedOffer, ScraperParams, ScraperResult, ProviderAdapter, OfferSource, ProviderStatus } from './types';
+export { closeBrowser } from './browser';
+export type { ScrapedOffer, ScraperParams, ScraperResult, ProviderAdapter, OfferSource, ProviderStatus, Provider, Category } from './types';
 
 const ADAPTERS: ProviderAdapter[] = [
   { provider: 'MOVIDA', quote: scrapeMovida },
@@ -15,26 +16,51 @@ const ADAPTERS: ProviderAdapter[] = [
   { provider: 'LOCALIZA', quote: scrapeLocaliza },
 ];
 
-/** Roda todas as locadoras e devolve o resultado (ofertas + status) de cada uma. */
-export async function runScrapers(params: ScraperParams): Promise<ScraperResult[]> {
+export interface RunScrapersOptions {
+  /** tempo máximo por locadora (padrão 120s — a 1ª busca da Localiza aquece a sessão em ~30s) */
+  timeoutMs?: number;
+  /** chamado assim que cada locadora termina (permite gravar/entregar resultados progressivamente) */
+  onResult?: (result: ScraperResult) => void | Promise<void>;
+  /** adapters a usar (padrão: todas as locadoras) — útil em testes */
+  adapters?: ProviderAdapter[];
+}
+
+export const DEFAULT_PROVIDER_TIMEOUT_MS = 120_000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label}: timeout de ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+/** Roda todas as locadoras em paralelo e devolve o resultado (ofertas + status) de cada uma. */
+export async function runScrapers(params: ScraperParams, options: RunScrapersOptions = {}): Promise<ScraperResult[]> {
+  const { timeoutMs = DEFAULT_PROVIDER_TIMEOUT_MS, onResult, adapters = ADAPTERS } = options;
   log.info({ ...params }, '[scrapers] buscando');
 
-  const results = await Promise.all(
-    ADAPTERS.map(async ({ provider, quote }): Promise<ScraperResult> => {
+  return Promise.all(
+    adapters.map(async ({ provider, quote }): Promise<ScraperResult> => {
       const t0 = Date.now();
+      let result: ScraperResult;
       try {
-        const offers = await quote(params);
+        const offers = await withTimeout(quote(params), timeoutMs, provider);
         const status = statusFromOffers(offers);
         log.info({ provider, status, offers: offers.length, ms: Date.now() - t0 }, '[scrapers] concluído');
-        return { provider, offers, status, durationMs: Date.now() - t0 };
+        result = { provider, offers, status, durationMs: Date.now() - t0 };
       } catch (err) {
         reportError(err, { provider, location: params.location });
-        return { provider, offers: [], status: 'failed', error: String(err), durationMs: Date.now() - t0 };
+        result = { provider, offers: [], status: 'failed', error: err instanceof Error ? err.message : String(err), durationMs: Date.now() - t0 };
       }
+      try {
+        await onResult?.(result);
+      } catch (cbErr) {
+        reportError(cbErr, { provider, step: 'onResult' }); // falha ao persistir não derruba as demais locadoras
+      }
+      return result;
     }),
   );
-
-  return results;
 }
 
 /** Compat: lista plana de ofertas (inclui estimadas — filtre por `source` se precisar só de cotações reais). */

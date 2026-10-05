@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { categorize, extractVeiculos, matchDepot, rentalDays, toOffers } from '../scrapers/foco';
+import { NoQuotationError, categorize, extractVeiculos, matchDepot, rentalDays, toOffers } from '../scrapers/foco';
 
 const html = readFileSync(join(__dirname, 'fixtures/foco-veiculos.html'), 'utf8');
 const DEEP = 'https://reservas.aluguefoco.com.br/';
@@ -40,6 +40,11 @@ describe('Foco — extração e conversão', () => {
     expect(() => extractVeiculos('<html></html>')).toThrow(/__NEXT_DATA__/);
     const bad = '<script id="__NEXT_DATA__">{"props":{"pageProps":{}}}</script>';
     expect(() => extractVeiculos(bad)).toThrow();
+  });
+
+  it('distingue "datas não cotadas" (redirect para a home) de mudança de formato', () => {
+    const home = '<script id="__NEXT_DATA__">{"props":{"pageProps":{"depotsOptions":[],"serverErrors":[]}}}</script>';
+    expect(() => extractVeiculos(home)).toThrow(NoQuotationError);
   });
 });
 

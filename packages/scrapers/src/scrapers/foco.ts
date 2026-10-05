@@ -117,11 +117,18 @@ async function resolveStore(location: string): Promise<{ code: string; title: st
 
 class StoreNotFoundError extends Error {}
 
+/** O site redirecionou para a home (sem grupos): datas fora da janela que ele cota por este caminho (retirada muito próxima). */
+export class NoQuotationError extends Error {}
+
 export function extractVeiculos(html: string): VeiculoItem[] {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m?.[1]) throw new Error('__NEXT_DATA__ ausente na página de veículos da Foco');
   const data = JSON.parse(m[1]) as { props?: { pageProps?: unknown } };
-  const { veiculosData } = PageProps.parse(data.props?.pageProps);
+  const pageProps = data.props?.pageProps as Record<string, unknown> | undefined;
+  if (pageProps && !('veiculosData' in pageProps) && ('depotsOptions' in pageProps || 'serverErrors' in pageProps)) {
+    throw new NoQuotationError('a Foco não cotou estas datas (página redirecionou para a home)');
+  }
+  const { veiculosData } = PageProps.parse(pageProps);
 
   const items: VeiculoItem[] = [];
   let invalid = 0;
@@ -152,6 +159,7 @@ export function toOffers(items: VeiculoItem[], days: number, deepLink: string): 
     const model = it.similar_car.replace(/,?\s*ou similar\s*$/i, '').trim();
     offers.push({
       provider: 'FOCO',
+      groupCode: it.group,
       model,
       category: categorize(it),
       price,
@@ -218,6 +226,10 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     if (err instanceof StoreNotFoundError) {
       log.info({ location: params.location }, '[FOCO] sem loja na localidade');
       return []; // não inventa frota para uma cidade onde a Foco não opera
+    }
+    if (err instanceof NoQuotationError) {
+      log.info({ ...params }, '[FOCO] sem cotação para estas datas');
+      return []; // regra do site, não falha: também não inventa frota
     }
     reportError(err, { provider: 'FOCO', location: params.location });
   }

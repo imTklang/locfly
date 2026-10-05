@@ -223,6 +223,7 @@ export async function scrapeUnidas(params: ScraperParams): Promise<ScrapedOffer[
 export function toOffers(raw: Availability[]): ScrapedOffer[] {
   return raw.filter(a => a.isAvailable && a.unitDailyValue > 0).map(a => ({
     provider: 'UNIDAS' as const,
+    groupCode: a.groupId,
     model: a.group.modelsDescription || a.group.info,
     category: mapCategory(a.group.info),
     price: a.unitDailyValue,
