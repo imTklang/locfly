@@ -1,0 +1,340 @@
+{
+  "ofertas": [
+    {
+      "disponivel": true,
+      "tarifa": {
+        "valorDiaria": 100.95,
+        "valorTotal": 504.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "SUV AUTOMÁTICO",
+        "codigoLocaliza": "GX",
+        "categoria": "Passeio",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/TCRO.png",
+        "acessorios": [
+          {
+            "descricao": "Automático",
+            "codigoAcessorio": 15
+          },
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          },
+          {
+            "descricao": "Dir. Hidráulica",
+            "codigoAcessorio": 9
+          },
+          {
+            "descricao": "Vidro elétrico",
+            "codigoAcessorio": 4
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 2,
+          "quantidadeMalasPequenas": 2,
+          "quantidadePassageiros": 5
+        },
+        "veiculos": [
+          {
+            "nome": "VW T-Cross 1.0 Turbo",
+            "padraoGrupo": true
+          },
+          {
+            "nome": "GM Tracker 1.0 Turbo",
+            "padraoGrupo": false
+          },
+          {
+            "nome": "Jeep Renegade 1.3 Turbo",
+            "padraoGrupo": false
+          }
+        ]
+      }
+    },
+    {
+      "disponivel": true,
+      "tarifa": {
+        "valorDiaria": 73.95,
+        "valorTotal": 369.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "COMPACTO COM AR",
+        "codigoLocaliza": "B",
+        "categoria": "Passeio",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/MOBI.png",
+        "acessorios": [
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          },
+          {
+            "descricao": "Vidro elétrico",
+            "codigoAcessorio": 4
+          },
+          {
+            "descricao": "Dir. Hidráulica",
+            "codigoAcessorio": 9
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 0,
+          "quantidadeMalasPequenas": 2,
+          "quantidadePassageiros": 4
+        },
+        "veiculos": [
+          {
+            "nome": "Fiat Mobi 1.0",
+            "padraoGrupo": true
+          },
+          {
+            "nome": "Renault Kwid 1.0",
+            "padraoGrupo": false
+          }
+        ]
+      }
+    },
+    {
+      "disponivel": true,
+      "tarifa": {
+        "valorDiaria": 221.95,
+        "valorTotal": 1109.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "MINIVAN AUTO 7 LUGARES",
+        "codigoLocaliza": "RX",
+        "categoria": "Utilitario",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/SPIX.png",
+        "acessorios": [
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          },
+          {
+            "descricao": "Vidro elétrico",
+            "codigoAcessorio": 4
+          },
+          {
+            "descricao": "Dir. Hidráulica",
+            "codigoAcessorio": 9
+          },
+          {
+            "descricao": "Automático",
+            "codigoAcessorio": 15
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 1,
+          "quantidadeMalasPequenas": 2,
+          "quantidadePassageiros": 7
+        },
+        "veiculos": [
+          {
+            "nome": "GM Spin 1.8",
+            "padraoGrupo": true
+          }
+        ]
+      }
+    },
+    {
+      "disponivel": true,
+      "tarifa": {
+        "valorDiaria": 164.95,
+        "valorTotal": 824.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "PICK-UP COM AR",
+        "codigoLocaliza": "V",
+        "categoria": "Utilitario",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/SAVE.png",
+        "acessorios": [
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 0,
+          "quantidadeMalasPequenas": 0,
+          "quantidadePassageiros": 2
+        },
+        "veiculos": [
+          {
+            "nome": "VW Saveiro 1.6",
+            "padraoGrupo": true
+          }
+        ]
+      }
+    },
+    {
+      "disponivel": true,
+      "tarifa": {
+        "valorDiaria": 229.95,
+        "valorTotal": 1149.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "EXECUTIVO HÍBRIDO",
+        "codigoLocaliza": "LY",
+        "categoria": "Passeio",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/CIVH.png",
+        "acessorios": [
+          {
+            "descricao": "Automático",
+            "codigoAcessorio": 15
+          },
+          {
+            "descricao": "Banco de Couro",
+            "codigoAcessorio": 26
+          },
+          {
+            "descricao": "Direção Elétrica",
+            "codigoAcessorio": 29
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          },
+          {
+            "descricao": "Vidro elétrico",
+            "codigoAcessorio": 4
+          },
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 2,
+          "quantidadeMalasPequenas": 2,
+          "quantidadePassageiros": 5
+        },
+        "veiculos": [
+          {
+            "nome": "Honda Civic Híbrido 2.0",
+            "padraoGrupo": true
+          }
+        ]
+      }
+    },
+    {
+      "disponivel": false,
+      "tarifa": {
+        "valorDiaria": 83.95,
+        "valorTotal": 419.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "INTERMEDIÁRIO SEDAN",
+        "codigoLocaliza": "FS",
+        "categoria": "Passeio",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/ONIS.png",
+        "acessorios": [
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          },
+          {
+            "descricao": "Vidro elétrico",
+            "codigoAcessorio": 4
+          },
+          {
+            "descricao": "Trava elétrica",
+            "codigoAcessorio": 5
+          },
+          {
+            "descricao": "Dir. Hidráulica",
+            "codigoAcessorio": 9
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 2,
+          "quantidadeMalasPequenas": 2,
+          "quantidadePassageiros": 5
+        },
+        "veiculos": [
+          {
+            "nome": "GM Onix Plus 1.0 Turbo",
+            "padraoGrupo": true
+          },
+          {
+            "nome": "Fiat Cronos 1.3",
+            "padraoGrupo": false
+          }
+        ]
+      }
+    },
+    {
+      "disponivel": false,
+      "tarifa": {
+        "valorDiaria": 804.95,
+        "valorTotal": 4024.75,
+        "percentualTaxaServico": 15
+      },
+      "grupoVeiculo": {
+        "nome": "SUV SUPER PRIME",
+        "codigoLocaliza": "GS",
+        "categoria": "Passeio",
+        "imagemPadrao": "https://www.localiza.com/brasil-site/geral/Frota/Q3SI.png",
+        "acessorios": [
+          {
+            "descricao": "Ar-condicionado",
+            "codigoAcessorio": 3
+          },
+          {
+            "descricao": "Vidro elétrico",
+            "codigoAcessorio": 4
+          },
+          {
+            "descricao": "Automático",
+            "codigoAcessorio": 15
+          },
+          {
+            "descricao": "ABS",
+            "codigoAcessorio": 28
+          }
+        ],
+        "capacidade": {
+          "capacidadeLitros": 0,
+          "quantidadeMalasGrandes": 3,
+          "quantidadeMalasPequenas": 2,
+          "quantidadePassageiros": 5
+        },
+        "veiculos": [
+          {
+            "nome": "Audi Q3 Prestige 2.0 Turbo",
+            "padraoGrupo": true
+          }
+        ]
+      }
+    }
+  ]
+}

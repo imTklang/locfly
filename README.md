@@ -67,7 +67,7 @@ packages/
 
 | Locadora | Estratégia | Status |
 |---|---|---|
-| Localiza | API pública `GruposCarros/Brasil/resumo` | Modelos e imagens reais; preços estimados |
+| Localiza | Sessão aquecida no browser (passa pelo anti-bot) + `fetch` de dentro da página em `Agencias/localidade` e `Cotacoes` | Cotação real por cidade/data (~1s após a 1ª busca, que leva ~30s); `price` soma a taxa de serviço (15%); fallback estimado se falhar |
 | Movida | Browser só p/ passar pelo Cloudflare; `POST /reserva/info` + `GET` de dentro da página, parse com cheerio | Cotação real por cidade/data (~5s); `price` já soma a taxa de aluguel de 15% que o site omite; fallback estimado se falhar |
 | Unidas | HTTP direto na API interna (`apikey` obtida da home) | Cotação real por cidade/data; fallback estimado se falhar |
 | Foco | HTTP direto: `/api/depots` (loja) + `__NEXT_DATA__` de `/veiculos` | Cotação real por cidade/data (`price` padrão + `prepaidPrice`); fallback estimado se falhar |

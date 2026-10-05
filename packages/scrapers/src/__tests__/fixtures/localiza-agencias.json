@@ -1,0 +1,20 @@
+[
+  {
+    "codigoPais": "0055",
+    "nomePais": "BRASIL",
+    "agencias": [
+      {
+        "aeroporto": true,
+        "codigoLocaliza": "AAGRU",
+        "codigoIata": "GRU",
+        "nome": "AEROPORTO DE GUARULHOS (GRU)"
+      },
+      {
+        "aeroporto": false,
+        "codigoLocaliza": "ACGRU",
+        "codigoIata": "QCV",
+        "nome": "GUARULHOS - MACEDO"
+      }
+    ]
+  }
+]
