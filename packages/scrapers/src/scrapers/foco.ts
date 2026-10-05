@@ -1,130 +1,169 @@
+import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
-import { newContext, findVehicleArray, rawToOffer } from '../browser';
 import { logger as log, reportError } from '../logger';
 
-// Store codes from reservas.aluguefoco.com.br/api/depots (depotsOptions value field)
-const FOCO_CODES: Record<string, string> = {
-  'guarulhos': 'SAO10',
-  'são paulo': 'SAO10',
-  'sao paulo': 'SAO10',
-  'congonhas': 'SAO11',
-  'cgh': 'SAO11',
-  'gru': 'SAO10',
-  'campinas': 'VCP10',
-  'rio de janeiro': 'GIG10',
-  'galeão': 'GIG10',
-  'galeao': 'GIG10',
-  'santos dumont': 'SDU10',
-  'sdu': 'SDU10',
-  'natal': 'NAT10',
-  'salvador': 'SSA10',
-  'fortaleza': 'FOR10',
-  'recife': 'REC20',
-  'belo horizonte': 'CNF10',
-  'confins': 'CNF10',
-  'curitiba': 'CWB10',
-  'porto alegre': 'POA10',
-  'florianópolis': 'FLN10',
-  'florianopolis': 'FLN10',
-  'goiânia': 'GYN10',
-  'goiania': 'GYN10',
-  'maceió': 'MCZ10',
-  'maceio': 'MCZ10',
-  'joão pessoa': 'JPA10',
-  'joao pessoa': 'JPA10',
-  'aracaju': 'AJU10',
-  'porto seguro': 'BPS10',
-  'vitória': 'VIX10',
-  'vitoria': 'VIX10',
-  'campo grande': 'CGR10',
-  'navegantes': 'NVT10',
-  'ribeirão preto': 'RAO10',
-  'ribeirao preto': 'RAO10',
-};
+const SITE = 'https://reservas.aluguefoco.com.br';
+const CMS = 'https://cms.aluguefoco.com.br';
+const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36';
+const HTTP_TIMEOUT_MS = 20_000;
+const MAX_REDIRECTS = 4;
 
-function resolveStoreCode(location: string): string {
-  const key = location.toLowerCase().trim();
-  if (FOCO_CODES[key]) return FOCO_CODES[key];
-  for (const [name, code] of Object.entries(FOCO_CODES)) {
-    if (key.includes(name) || name.includes(key)) return code;
+// ── Contrato dos dados (validado com Zod) ──────────────────────────────────
+
+const Rate = z.object({
+  price: z.coerce.number(),                       // total do período, pago na retirada
+  pre_paid_price: z.coerce.number().optional(),   // total do período, pré-pago (cartão/pix)
+  availability: z.string().optional(),
+}).passthrough();
+
+const VeiculoItem = z.object({
+  group: z.string(),
+  main_car: z.string(),
+  similar_car: z.string(),
+  transmission: z.string().nullish(),
+  n_seats: z.number().nullish(),
+  air_conditioning: z.boolean().nullish(),
+  body_type: z.string().nullish(),
+  availability: z.string().nullish(),
+  image: z.object({ url: z.string() }).passthrough().nullish(),
+  rate: z.object({ pospago: Rate.optional(), cartao: Rate.optional(), pix: Rate.optional() }).passthrough().nullish(),
+}).passthrough();
+
+const PageProps = z.object({ veiculosData: z.array(z.unknown()) }).passthrough();
+
+const Depots = z.array(z.object({
+  title: z.string(),
+  city: z.string().nullish(),
+  coral_code: z.string().nullish(),
+  stopsell: z.boolean().nullish(),
+}).passthrough());
+
+type VeiculoItem = z.infer<typeof VeiculoItem>;
+
+/** Categoria a partir do `body_type` do site; o nome do grupo só decide Van e Luxo/Executivo. */
+export function categorize(item: { main_car: string; body_type?: string | null }): ScrapedOffer['category'] {
+  const group = item.main_car.toUpperCase();
+  const body = (item.body_type ?? '').toUpperCase();
+  if (/MINIVAN|\bVAN\b|FURG/.test(group)) return 'VAN';
+  if (/LUXO|EXECUTIV/.test(group)) return 'LUXO';
+  if (body === 'SUV') return 'SUV';
+  if (/SEDA|SEDÃ|SEDAN/.test(body) || /SEDAN/.test(group)) return 'INTERMEDIARIO';
+  return 'ECONOMICO'; // Hatch / Compacto
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function normalize(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+/** Dias cobrados no período (mínimo 1). */
+export function rentalDays(startDate: string, endDate: string): number {
+  const ms = Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`);
+  return Math.max(1, Math.round(ms / 86_400_000));
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+async function httpGet(url: string, accept: string): Promise<Response> {
+  const jar = new Map<string, string>();
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const res = await fetch(current, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      headers: {
+        'user-agent': USER_AGENT,
+        'accept-language': 'pt-BR,pt;q=0.9',
+        accept,
+        cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; '),
+      },
+    });
+    for (const c of res.headers.getSetCookie()) {
+      const [kv = ''] = c.split(';');
+      const [k, ...v] = kv.split('=');
+      if (k) jar.set(k, v.join('='));
+    }
+    const location = res.headers.get('location');
+    if (res.status >= 300 && res.status < 400 && location) {
+      current = new URL(location, current).href; // o site adiciona `rate_exp` via 307
+      continue;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status} em ${new URL(url).pathname}`);
+    return res;
   }
-  return 'SAO10'; // fallback: Guarulhos
+  throw new Error(`redirects demais em ${new URL(url).pathname}`);
 }
 
-function buildVeiculosUrl(storeCode: string, startDate: string, endDate: string): string {
-  return `https://reservas.aluguefoco.com.br/veiculos?pickup_store=${storeCode}&pickup_date=${startDate}&pickup_time=12%3A00&return_store=SAME&return_date=${endDate}&return_time=12%3A00`;
+type Depot = z.infer<typeof Depots>[number];
+
+/** Escolhe a loja pela cidade (exata) ou pelo título; ignora lojas sem código ou com stopsell. */
+export function matchDepot(depots: Depot[], location: string): Depot | undefined {
+  const q = normalize(location);
+  const active = depots.filter(d => d.coral_code && !d.stopsell);
+  return (
+    active.find(d => normalize(d.city ?? '') === q) ??
+    active.find(d => normalize(d.title).includes(q))
+  );
 }
 
-function buildDeepLink(storeCode: string, startDate: string, endDate: string): string {
-  return `https://reservas.aluguefoco.com.br/?pickup_store=${storeCode}&pickup_date=${startDate}&return_date=${endDate}`;
+/** Resolve a loja (`coral_code`) pela lista pública de depósitos da Foco. */
+async function resolveStore(location: string): Promise<{ code: string; title: string }> {
+  const depots = Depots.parse(await (await httpGet(`${SITE}/api/depots`, 'application/json')).json());
+  const match = matchDepot(depots, location);
+  if (!match?.coral_code) throw new StoreNotFoundError(`nenhuma loja da Foco encontrada para "${location}"`);
+  return { code: match.coral_code, title: match.title };
 }
 
-function mapGroupToCategory(group: string): ScrapedOffer['category'] {
-  const g = group.toUpperCase();
-  if (/\bVAN\b|MINIVAN|FURGÃO|FURGAO|GRUPO\s*I\b/.test(g)) return 'VAN';
-  if (/\bSUV\b|4X4|CROSSOVER|GRUPO\s*[JK]\b/.test(g)) return 'SUV';
-  if (/LUX|EXEC|PREM|GRUPO\s*[LP]\b/.test(g)) return 'LUXO';
-  if (/SEDAN|INTERMEDIÁRI|INTERMEDIARI|MÉDIO|MEDIO|GRUPO\s*[EFG]\b/.test(g)) return 'INTERMEDIARIO';
-  if (/ECON|COMPAC|MINI|BÁSICO|BASICO|GRUPO\s*[ABCD]\b/.test(g)) return 'ECONOMICO';
-  return 'ECONOMICO';
+class StoreNotFoundError extends Error {}
+
+export function extractVeiculos(html: string): VeiculoItem[] {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m?.[1]) throw new Error('__NEXT_DATA__ ausente na página de veículos da Foco');
+  const data = JSON.parse(m[1]) as { props?: { pageProps?: unknown } };
+  const { veiculosData } = PageProps.parse(data.props?.pageProps);
+
+  const items: VeiculoItem[] = [];
+  let invalid = 0;
+  for (const raw of veiculosData) {
+    const parsed = VeiculoItem.safeParse(raw);
+    if (parsed.success) items.push(parsed.data);
+    else invalid++;
+  }
+  if (invalid > 0) log.warn({ invalid, valid: items.length }, '[FOCO] itens fora do contrato ignorados');
+  if (items.length === 0 && veiculosData.length > 0) throw new Error('nenhum item de veiculosData passou na validação');
+  return items;
 }
 
-// Override category based on well-known model names when group code is absent/ambiguous
-function inferCategoryFromModel(model: string): ScrapedOffer['category'] | null {
-  const m = model.toUpperCase().replace(/\bOU SIMILAR\b/gi, '').trim();
-  if (/\bSPIN\b|MASTER\b|DUCATO\b|SPRINTER\b|JUMPY\b/.test(m)) return 'VAN';
-  if (/KARDIAN|PULSE\b|T[-. ]CROSS|NIVUS\b|TRACKER\b|DUSTER\b|CRETA\b|\bKICKS\b|RENEGADE|COMPASS\b|HR[-. ]V\b|AIRCROSS|CAPTUR\b|\b2008\b|CX[-.]3\b|CX[-.]5\b/.test(m)) return 'SUV';
-  if (/\bCIVIC\b|COROLLA\b|VIRTUS\b|YARIS\b|CRUZE\b|JETTA\b|SENTRA\b|HB20S\b/.test(m)) return 'INTERMEDIARIO';
-  return null;
-}
-
-function applyModelCorrections(offers: ScrapedOffer[]): ScrapedOffer[] {
-  return offers.map(o => {
-    const cat = inferCategoryFromModel(o.model);
-    return cat ? { ...o, category: cat } : o;
-  });
-}
-
-function parseVehiclesFromText(text: string, deepLink: string): ScrapedOffer[] {
+/** Converte os grupos da Foco em ofertas (só grupos disponíveis e com tarifa). */
+export function toOffers(items: VeiculoItem[], days: number, deepLink: string): ScrapedOffer[] {
   const offers: ScrapedOffer[] = [];
-  // Split by "CONTINUAR" — each vehicle card ends with this button
-  const chunks = text.split('CONTINUAR').filter(c => c.includes('Grupo') && c.includes('R$'));
+  for (const it of items) {
+    const rates = Object.values(it.rate ?? {}).filter((r): r is z.infer<typeof Rate> => !!r && typeof r === 'object');
+    const standard = it.rate?.pospago ?? it.rate?.cartao;
+    if (!standard || standard.price <= 0) continue;
+    if (it.availability && it.availability !== 'Available') continue;
+    if (standard.availability && standard.availability !== 'Available') continue;
 
-  for (const chunk of chunks) {
-    const lines = chunk.trim().split('\n').map(l => l.trim()).filter(Boolean);
-    const groupLine = lines.find(l => l.startsWith('Grupo'));
-    if (!groupLine) continue;
+    const prepaidTotals = rates.map(r => r.pre_paid_price).filter((n): n is number => typeof n === 'number' && n > 0);
+    const prepaid = prepaidTotals.length ? round2(Math.min(...prepaidTotals) / days) : undefined;
+    const price = round2(standard.price / days);
 
-    const groupIdx = lines.indexOf(groupLine);
-    const model = lines[groupIdx + 1]?.replace(/ ou similar$/i, '').trim() ?? '';
-    if (!model) continue;
-
-    const priceLine = lines.find(l => l.includes('Por: R$'));
-    if (!priceLine) continue;
-
-    const priceMatch = priceLine.match(/Por: R\$\s*([\d.,]+)/);
-    if (!priceMatch) continue;
-    const price = parseFloat(priceMatch[1].replace(/\./g, '').replace(',', '.'));
-    if (price <= 0) continue;
-
-    const seatsLine = lines.find(l => /\d+ Passageiro/.test(l));
-    const seats = seatsLine ? parseInt(seatsLine) : 5;
-    const hasAC = lines.some(l => l.includes('Ar Condicionado'));
-    const isAuto = groupLine.includes('Automático') || lines.some(l => l === 'Automático');
-
+    const model = it.similar_car.replace(/,?\s*ou similar\s*$/i, '').trim();
     offers.push({
       provider: 'FOCO',
       model,
-      category: mapGroupToCategory(groupLine),
+      category: categorize(it),
       price,
-      transmission: isAuto ? 'Automático' : 'Manual',
-      hasAC,
-      seats,
+      prepaidPrice: prepaid !== undefined && prepaid < price ? prepaid : undefined,
+      transmission: /autom/i.test(it.transmission ?? '') ? 'Automático' : 'Manual',
+      hasAC: it.air_conditioning ?? true,
+      seats: it.n_seats ?? 5,
       deepLink,
+      imageUrl: it.image ? new URL(it.image.url, CMS).href : undefined,
       source: 'live',
     });
   }
-
   return offers;
 }
 
@@ -157,189 +196,34 @@ const FLEET: Omit<ScrapedOffer, 'source'>[] = [
 ];
 
 export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]> {
-  const storeCode = resolveStoreCode(params.location);
-  const deepLink = buildDeepLink(storeCode, params.startDate, params.endDate);
-  const veiculosUrl = buildVeiculosUrl(storeCode, params.startDate, params.endDate);
-
-  log.info(`[FOCO] loja: ${storeCode} para "${params.location}"`);
-
-  const context = await newContext();
   try {
-    const page = await context.newPage();
+    const store = await resolveStore(params.location);
+    log.info({ location: params.location, store: store.code, title: store.title }, '[FOCO] loja resolvida');
 
-    // Interceptar chamadas de API do Next.js
-    const apiOffers: ScrapedOffer[] = [];
-    page.on('response', async (res) => {
-      const url = res.url();
-      const ct = res.headers()['content-type'] || '';
-      if (!ct.includes('json')) return;
-      if (!url.includes('reservas.aluguefoco.com.br')) return;
-      try {
-        const json = await res.json() as unknown;
-        const arr = findVehicleArray(json);
-        if (arr && arr.length > 0) {
-          log.info(`[FOCO] 🎯 ${arr.length} via API JSON (${url.slice(url.lastIndexOf('/'), url.length).slice(0, 60)})`);
-          for (const v of arr) {
-            const offer = rawToOffer(v, 'FOCO', deepLink, mapGroupToCategory);
-            if (offer) {
-              const cat = inferCategoryFromModel(offer.model);
-              apiOffers.push(cat ? { ...offer, category: cat } : offer);
-            }
-          }
-        }
-      } catch { /* silent */ }
+    const deepLink = `${SITE}/?pickup_store=${store.code}&pickup_date=${params.startDate}&return_date=${params.endDate}`;
+    const qs = new URLSearchParams({
+      pickup_store: store.code,
+      pickup_date: params.startDate,
+      pickup_time: '12:00',
+      return_store: 'SAME',
+      return_date: params.endDate,
+      return_time: '12:00',
     });
+    const html = await (await httpGet(`${SITE}/veiculos?${qs}`, 'text/html')).text();
 
-    // Estabelecer sessão na homepage antes de navegar para veículos
-    try {
-      await page.goto('https://reservas.aluguefoco.com.br/', { waitUntil: 'domcontentloaded', timeout: 12000 });
-    } catch { /* timeout */ }
-    await page.waitForTimeout(1500);
-
-    // Navegar direto para a página de veículos com params da busca
-    try {
-      await page.goto(veiculosUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
-    } catch { /* timeout */ }
-    await page.waitForTimeout(8000);
-
-    // 1ª prioridade: dados capturados via API intercept
-    if (apiOffers.length > 0) {
-      log.info(`[FOCO] ✓ ${apiOffers.length} ofertas reais via API (${storeCode})`);
-      return apiOffers; // inferCategoryFromModel already applied per-offer above
-    }
-
-    // 2ª prioridade: __NEXT_DATA__ (SSR props injetados no HTML)
-    const nextDataOffers = await page.evaluate((dl: string): Omit<ScrapedOffer, 'source'>[] => {
-      const el = document.getElementById('__NEXT_DATA__');
-      if (!el) return [];
-      try {
-        const d = JSON.parse(el.textContent || '{}') as Record<string, unknown>;
-        const props = (d?.props as Record<string, unknown>)?.pageProps as Record<string, unknown>;
-        const vehicles = (props?.vehicles ?? props?.cars ?? props?.veiculos ?? []) as Record<string, unknown>[];
-        if (!Array.isArray(vehicles) || vehicles.length === 0) return [];
-        return vehicles.map(v => {
-          const model = String(v.name ?? v.model ?? v.grupo ?? v.descricao ?? '').slice(0, 60);
-          const g = String(v.category ?? v.grupo ?? v.group ?? v.groupCode ?? v.groupName ?? '').toUpperCase();
-          let category: ScrapedOffer['category'] = 'ECONOMICO';
-          if (/\bVAN\b|MINIVAN/.test(g)) category = 'VAN';
-          else if (/\bSUV\b|4X4|CROSSOVER/.test(g)) category = 'SUV';
-          else if (/LUX|EXEC|PREM/.test(g)) category = 'LUXO';
-          else if (/INTERMEDIAR|SEDAN|MÉDIO|MEDIO/.test(g)) category = 'INTERMEDIARIO';
-          return {
-            provider: 'FOCO' as const,
-            model,
-            category,
-            price: Number(v.price ?? v.daily_rate ?? v.valor_diario ?? v.diaria ?? 0),
-            transmission: /auto/i.test(String(v.transmission ?? v.cambio ?? '')) ? 'Automático' : 'Manual',
-            hasAC: true,
-            seats: Number(v.seats ?? v.passageiros ?? 5) || 5,
-            deepLink: dl,
-          };
-        }).filter(o => o.price > 0 && o.model);
-      } catch { return []; }
-    }, deepLink);
-
-    if (nextDataOffers.length > 0) {
-      log.info(`[FOCO] ✓ ${nextDataOffers.length} ofertas via __NEXT_DATA__ (${storeCode})`);
-      return applyModelCorrections(nextDataOffers.map(o => ({ ...o, source: 'live' as const })));
-    }
-
-    // 3ª prioridade: DOM scraping via CSS classes reais do FOCO (Next.js CardCar_*)
-    const domOffers = await page.evaluate((dl: string): Array<{
-      model: string; groupText: string; price: number;
-      transmission: string; hasAC: boolean; seats: number;
-    }> => {
-      const results: Array<{
-        model: string; groupText: string; price: number;
-        transmission: string; hasAC: boolean; seats: number;
-      }> = [];
-
-      // Usa H3 do título como âncora (1 por card)
-      const titles = Array.from(document.querySelectorAll('h3[class*="CardCar_card__title"]'));
-
-      for (const h3 of titles) {
-        // Sobe para encontrar o container completo do card (contém "Por: R$")
-        let card: Element | null = h3.parentElement;
-        for (let i = 0; i < 6 && card; i++) {
-          if (((card as HTMLElement).innerText || '').includes('Por: R$')) break;
-          card = card.parentElement;
-        }
-        if (!card) continue;
-
-        // Pula carros indisponíveis
-        const btn = card.querySelector('button');
-        if (btn && /Indisponível/i.test(btn.textContent || '')) continue;
-
-        const cardText = (card as HTMLElement).innerText || '';
-
-        // Título: "Grupo J+ • SUV Automático"
-        const titleText = (h3.textContent || '').trim();
-
-        // Modelo: no header, linha após o título (filtra "Grupo", "Oferta", "Pro")
-        const headerEl = h3.closest('[class*="CardCar_card__header"]') as HTMLElement | null;
-        const headerLines = ((headerEl?.innerText || titleText)).split('\n').map((l: string) => l.trim()).filter(Boolean);
-        const model = headerLines.find((l: string) =>
-          l && !/^Grupo\s/i.test(l) && !/^Oferta/i.test(l) && !/^Pro\b/i.test(l) && l !== titleText
-        ) || '';
-        if (!model) continue;
-
-        // Preço
-        const priceMatch = cardText.match(/Por:\s*R\$\s*([\d.,]+)/);
-        if (!priceMatch) continue;
-        const price = parseFloat(priceMatch[1].replace(/\./g, '').replace(',', '.'));
-        if (price <= 0) continue;
-
-        const seatsMatch = cardText.match(/(\d+)\s*Passageiro/);
-        const seats = seatsMatch ? parseInt(seatsMatch[1]) : 5;
-        const hasAC = cardText.includes('Ar Condicionado');
-        const isAuto = /Automático/i.test(titleText);
-
-        results.push({
-          model: model.replace(/\s*ou similar\s*$/i, '').trim(),
-          groupText: titleText,
-          price,
-          transmission: isAuto ? 'Automático' : 'Manual',
-          hasAC,
-          seats,
-        });
-      }
-      return results;
-    }, deepLink).catch(() => []);
-
-    if (domOffers.length > 0) {
-      const offers: ScrapedOffer[] = domOffers.map(o => ({
-        provider: 'FOCO' as const,
-        model: o.model,
-        category: mapGroupToCategory(o.groupText),
-        price: o.price,
-        transmission: o.transmission,
-        hasAC: o.hasAC,
-        seats: o.seats,
-        deepLink,
-        source: 'live' as const,
-      }));
-      log.info(`[FOCO] ✓ ${offers.length} ofertas via DOM scraping (${storeCode})`);
-      return applyModelCorrections(offers);
-    }
-
-    // 4ª prioridade: text parsing do innerText (fallback sem imagens)
-    const bodyText = await page.$eval('body', el => (el as HTMLElement).innerText).catch(() => '');
-    if (bodyText.includes('Por: R$') && bodyText.includes('Grupo')) {
-      const offers = parseVehiclesFromText(bodyText, deepLink);
-      if (offers.length > 0) {
-        log.info(`[FOCO] ✓ ${offers.length} ofertas via text parsing (${storeCode})`);
-        return applyModelCorrections(offers);
-      }
-    }
-
-    log.info(`[FOCO] ✗ sem dados reais — usando frota de referência (${storeCode})`);
+    const offers = toOffers(extractVeiculos(html), rentalDays(params.startDate, params.endDate), deepLink);
+    if (offers.length > 0) return offers;
+    log.warn({ store: store.code }, '[FOCO] página sem grupos disponíveis');
   } catch (err) {
+    if (err instanceof StoreNotFoundError) {
+      log.info({ location: params.location }, '[FOCO] sem loja na localidade');
+      return []; // não inventa frota para uma cidade onde a Foco não opera
+    }
     reportError(err, { provider: 'FOCO', location: params.location });
-  } finally {
-    await context.close();
   }
 
-  return FLEET.map(o => ({ ...o, deepLink, source: 'estimated' as const }));
+  log.warn('[FOCO] sem cotação real — usando frota de referência (estimada)');
+  return FLEET.map(o => ({ ...o, deepLink: `${SITE}/`, source: 'estimated' as const }));
 }
 
 if (require.main === module) {

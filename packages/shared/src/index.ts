@@ -21,6 +21,10 @@ export interface CarOfferDTO {
   seats: number;
   deepLink: string;
   imageUrl?: string;
+  /** diária pré-paga (desconto cartão/pix), quando a locadora oferece */
+  prepaidPrice?: number;
+  /** `live` = cotação real; `estimated` = referência/inferido */
+  source?: 'live' | 'estimated';
 }
 
 export interface UserDTO {

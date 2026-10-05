@@ -70,7 +70,7 @@ packages/
 | Localiza | API pública `GruposCarros/Brasil/resumo` | Modelos e imagens reais; preços estimados |
 | Movida | Fallback frota estática | Cloudflare bloqueia headless |
 | Unidas | HTTP direto na API interna (`apikey` obtida da home) | Cotação real por cidade/data; fallback estimado se falhar |
-| Foco | Playwright (DOM) + fallback estático | Frota de referência se o scraping falhar |
+| Foco | HTTP direto: `/api/depots` (loja) + `__NEXT_DATA__` de `/veiculos` | Cotação real por cidade/data (`price` padrão + `prepaidPrice`); fallback estimado se falhar |
 
 ## Qualidade dos dados
 
