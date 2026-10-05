@@ -5,6 +5,7 @@ import { scrapeUnidas, prewarmUnidas } from './scrapers/unidas';
 import { scrapeFoco } from './scrapers/foco';
 import { closeBrowser } from './browser';
 import { logger as log, reportError } from './logger';
+import { devParams } from './dev-params';
 export { setErrorReporter } from './logger';
 export { closeBrowser } from './browser';
 export type { ScrapedOffer, ScraperParams, ScraperResult, ProviderAdapter, OfferSource, ProviderStatus, Provider, Category } from './types';
@@ -81,7 +82,7 @@ export async function runAllScrapers(params: ScraperParams): Promise<ScrapedOffe
 
 // Teste standalone
 if (require.main === module) {
-  runAllScrapers({ location: 'São Paulo', startDate: '2026-06-01', endDate: '2026-06-05' })
+  runAllScrapers(devParams())
     .then(async offers => {
       await closeBrowser();
       console.log(`\n=== RESULTADO ===`);
@@ -96,5 +97,6 @@ if (require.main === module) {
         console.log(`  ${o.provider} - ${o.model}: R$ ${o.price}/dia`)
       );
     })
-    .catch(async (err) => { await closeBrowser(); console.error(err); });
+    .catch(async (err) => { await closeBrowser(); console.error(err); process.exitCode = 1; })
+    .finally(() => process.exit());
 }

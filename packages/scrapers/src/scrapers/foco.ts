@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
+import { closeBrowser } from '../browser';
+import { devParams } from '../dev-params';
 import { logger as log, reportError } from '../logger';
 
 const SITE = 'https://reservas.aluguefoco.com.br';
@@ -239,7 +241,8 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
 }
 
 if (require.main === module) {
-  scrapeFoco({ location: 'São Paulo', startDate: '2026-07-01', endDate: '2026-07-05' })
+  scrapeFoco(devParams())
     .then(r => console.log(`Foco: ${r.length} ofertas\n`, r.slice(0, 3)))
-    .catch(console.error);
+    .catch(console.error)
+    .finally(() => closeBrowser().finally(() => process.exit(0)));
 }

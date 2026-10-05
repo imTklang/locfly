@@ -4,7 +4,8 @@ import * as cheerio from 'cheerio';
 import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
 import type { BrowserContext } from 'playwright';
-import { newContext } from '../browser';
+import { newContext, closeBrowser } from '../browser';
+import { devParams } from '../dev-params';
 import { logger as log, reportError } from '../logger';
 
 const SITE = 'https://www.movida.com.br';
@@ -279,7 +280,8 @@ export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[
 }
 
 if (require.main === module) {
-  scrapeMovida({ location: 'São Paulo', startDate: '2026-06-15', endDate: '2026-06-20' })
+  scrapeMovida(devParams())
     .then((r) => console.log(`Movida: ${r.length} ofertas\n`, r.slice(0, 3)))
-    .catch(console.error);
+    .catch(console.error)
+    .finally(() => closeBrowser().finally(() => process.exit(0)));
 }

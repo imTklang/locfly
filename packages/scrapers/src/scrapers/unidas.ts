@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
-import { newContext } from '../browser';
+import { newContext, closeBrowser } from '../browser';
+import { devParams } from '../dev-params';
 import { logger as log, reportError } from '../logger';
 
 // ── Contrato da API (validado com Zod: se o site mudar, falha explícita em vez de lixo silencioso) ──
@@ -105,19 +106,27 @@ const HTTP_TIMEOUT_MS = 20_000;
 let apiKeyPromise: Promise<string> | null = null;
 
 /** O site envia uma `apikey` estática em todas as chamadas à API; lemos do tráfego da home (sem preencher formulário). */
-async function bootstrapApiKey(): Promise<string> {
+export async function bootstrapApiKey(): Promise<string> {
   const context = await newContext();
   try {
     const page = await context.newPage();
+    let timer: NodeJS.Timeout | undefined;
     const found = new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('apikey da Unidas não encontrada no tráfego da home')), 20_000);
+      timer = setTimeout(() => reject(new Error('apikey da Unidas não encontrada no tráfego da home')), 30_000);
       page.on('request', (req) => {
         const key = req.headers()['apikey'];
         if (key && req.url().startsWith(API_BASE)) { clearTimeout(timer); resolve(key); }
       });
     });
-    await page.goto(HOME, { waitUntil: 'domcontentloaded', timeout: 30_000 });
-    return await found;
+    // Se o tempo vencer enquanto page.goto ainda espera, `found` rejeitaria sem ninguém ouvindo e o Node derrubaria
+    // o processo (unhandledRejection). Este catch vazio só marca como tratada; o `await found` abaixo relança o erro.
+    found.catch(() => {});
+    try {
+      await page.goto(HOME, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+      return await found;
+    } finally {
+      clearTimeout(timer);
+    }
   } finally {
     await context.close();
   }
@@ -242,7 +251,8 @@ export function toOffers(raw: Availability[]): ScrapedOffer[] {
 }
 
 if (require.main === module) {
-  scrapeUnidas({ location: 'São Paulo', startDate: '2026-06-15', endDate: '2026-06-20' })
+  scrapeUnidas(devParams())
     .then(r => console.log(`Unidas: ${r.length} ofertas\n`, JSON.stringify(r.slice(0, 3), null, 2)))
-    .catch(console.error);
+    .catch(console.error)
+    .finally(() => closeBrowser().finally(() => process.exit(0)));
 }

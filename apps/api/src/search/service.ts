@@ -225,17 +225,6 @@ export async function waitForSearch(searchId: string, timeoutMs: number, interva
   }
 }
 
-/** Ofertas mais recentes conhecidas (últimas 24h), uma por oferta/cidade — substitui o antigo catálogo. */
-export async function latestOffers(filters: OfferFilters, limit = 200): Promise<OfferDTO[]> {
-  const rows = await prisma.offerSnapshot.findMany({
-    where: { capturedAt: { gt: new Date(Date.now() - 24 * 60 * MINUTE) }, ...offerWhere(filters) },
-    orderBy: { capturedAt: 'desc' },
-    distinct: ['offerKey', 'locationKey'],
-    take: limit,
-  });
-  return rows.map(toOfferDTO).sort((a, b) => a.price - b.price);
-}
-
 /** Para jobs em background (alertas): garante resultados recentes, executando a busca no próprio processo se preciso. */
 export async function ensureFreshSearch(params: SearchParams): Promise<SearchView | null> {
   const { search, reused } = await requestSearch(params);

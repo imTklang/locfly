@@ -7,7 +7,6 @@ import { logger } from './logger';
 import { apiRateLimit } from './middleware/rateLimit';
 import { originGuard } from './middleware/originGuard';
 import authRoutes from './routes/auth';
-import searchRoutes from './routes/search';
 import searchesRoutes from './routes/searches';
 import historyRoutes from './routes/history';
 import bookmarkRoutes from './routes/bookmarks';
@@ -40,7 +39,6 @@ export function createApp() {
 
   app.use('/api', apiRateLimit, originGuard);
   app.use('/api/auth', authRoutes);
-  app.use('/api/search', searchRoutes); // legada (síncrona) — o front novo usa /api/searches
   app.use('/api/searches', searchesRoutes);
   app.use('/api/history', historyRoutes);
   app.use('/api/bookmarks', bookmarkRoutes);

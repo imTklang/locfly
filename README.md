@@ -1,164 +1,166 @@
 # LocFly
 
-Plataforma de busca e comparação de preços de aluguel de veículos no Brasil.
+Comparador de preços de aluguel de carros no Brasil: consulta **Localiza, Movida, Unidas e Foco** em tempo real, mostra os
+resultados à medida que cada locadora responde, guarda o histórico de preços e avisa por e-mail quando uma oferta fica
+abaixo do preço alvo. Projeto de demonstração.
 
-## Stack
+## Início rápido
 
-| Camada | Tecnologia |
-|---|---|
-| Frontend | React 19, Vite, TailwindCSS 4, shadcn/ui, Zustand, TanStack Query, Zod |
-| Backend | Express 5, TypeScript, Zod, Prisma ORM, BullMQ, Pino |
-| Scrapers | Playwright + stealth, Crawlee (HttpCrawler), Pino |
-| Banco | PostgreSQL 17, Redis 7 |
-| Tooling | Node 22 (`.nvmrc`), tsx, Vitest, workspaces `@locfly/*` |
-| Monitoramento | Pino (Sentry planejado) |
+Pré-requisitos: **Node 22** (`.nvmrc`), **Docker** e `make`.
+
+```bash
+make setup        # cria os .env, sobe Postgres + Redis, aplica as migrações, gera o Prisma Client
+npm run dev       # API (:4000) + worker + front (http://localhost:5173)
+```
+
+Na primeira vez, rode também `npx playwright install chromium` se for executar os testes e2e.
+
+### Roteiro da demo (≈ 3 min)
+
+1. Abra http://localhost:5173, digite **Guarulhos** (as datas já vêm preenchidas) e clique em **Procurar**.
+2. Veja as etiquetas por locadora (consultando → N ofertas) e os carros chegando aos poucos; o selo **Menor preço** e o
+   comparativo por locadora; filtros, ordenação e o **total** do período.
+3. Abra o **histórico de preço** de uma oferta (ícone de gráfico). Ele cresce a cada busca repetida.
+4. Crie uma conta, **favorite** uma oferta e crie um **alerta de preço** (já vem com as datas da busca).
+5. Abra `/status` para ver a saúde de cada locadora (canário).
+6. Sem servidor de e-mail, o link de confirmação de e-mail e o de redefinição de senha aparecem no **log do worker**.
+
+A primeira busca depois de iniciar o worker pode levar ~30 s: ele aquece a sessão da Localiza em segundo plano ao subir.
+Depois disso, cada busca leva de 5 a 10 s.
 
 ## Comandos
 
 ```bash
-# Infraestrutura
-docker compose up -d          # Sobe PostgreSQL + Redis
+npm run dev            # API + worker + front          npm run dev:api | dev:worker | dev:web (separados)
+npm test               # testes unitários de todos os workspaces
+npm run typecheck      # tsc --noEmit em todos os workspaces
+npm run build          # build de produção do front
+npm run test:int -w api          # integração (precisa de Postgres + Redis no ar)
+npm run e2e -w web               # e2e Playwright com a API simulada (rápido, sem depender das locadoras)
+E2E_LIVE=1 npm run e2e -w web -- live   # e2e real: cadastro → busca em Guarulhos → favoritar (stack no ar)
+npm run canary -w api            # busca real por locadora; código 1 se alguma falhar
 
-# Desenvolvimento
-npm run dev:api               # API em http://localhost:4000 (só enfileira buscas)
-npm run dev:worker            # Worker: roda scrapers/browsers, alertas e e-mails
-npm run dev:web               # Frontend em http://localhost:5173
-
-# Qualidade
-npm test                      # Vitest em todos os workspaces
-npm run typecheck             # tsc --noEmit em todos os workspaces
-
-# Banco de dados
-npm run db:migrate            # Roda migrações Prisma
-npm run db:studio             # Abre Prisma Studio
-npm run db:generate           # Gera Prisma Client
-npm run test:int -w api       # Testes de integração (precisa de Postgres + Redis no ar)
-
-# Scrapers
-cd packages/scrapers
-npm run test:localiza         # Testa scraper Localiza
-npm run test:movida           # Testa scraper Movida
-npm run test:unidas           # Testa scraper Unidas
-npm run test:foco             # Testa scraper Foco
-npm run test:all              # Testa todos os scrapers
+make up | down | logs | ps       # Docker (Postgres + Redis)
+make db-reset                    # APAGA os dados locais e recria o banco do zero
+make db-deploy                   # aplica migrações pendentes     make db-migrate  # cria uma nova (interativo)
+make db-studio                   # Prisma Studio
 ```
 
-## Estrutura
+Testar um scraper isolado: `cd packages/scrapers && npm run test:localiza` (ou `test:movida`, `test:unidas`, `test:foco`).
+
+## Arquitetura
 
 ```
-apps/
-  api/        # Express backend (porta 4000)
-  web/        # React frontend (porta 5173)
-packages/
-  database/   # Prisma schema + migrations
-  scrapers/   # Scrapers Playwright por locadora
-  shared/     # Tipos TypeScript compartilhados
+ navegador ──▶ front (React, Vite)
+                  │  cookie httpOnly
+                  ▼
+              API (Express 5) ──────▶ PostgreSQL   (buscas, ofertas, usuários, alertas, canário)
+                  │ enfileira          ▲
+                  ▼                    │ grava cada locadora assim que termina
+               Redis (BullMQ) ──▶ worker ──▶ scrapers (HTTP direto ou browser só p/ anti-bot)
+                                   │ alertas · e-mails · canário · limpeza
 ```
 
-## Preferências de código
+```
+apps/api         API Express + worker BullMQ        apps/web       front React
+packages/database  Prisma (schema + migrações)       packages/scrapers  uma pasta por locadora
+packages/shared    tipos compartilhados
+```
 
-- TypeScript strict em todos os módulos (`"strict": true`)
-- Zod para validação de entrada e saída (forms, API responses)
-- Sem `any` implícito
-- Sem `console.log` em produção — usar Pino (`logger.info`, `logger.error`)
-- Componentes React funcionais, sem classes
-- shadcn/ui como base de UI; customizar via `className`, não sobrescrever os componentes
-- Erros de scraper nunca silenciados em produção — logar e enviar para Sentry
+| Camada | Tecnologia |
+|---|---|
+| Front | React 19, Vite 8, Tailwind 4, shadcn/ui, TanStack Query, Zustand, Zod |
+| API | Express 5, Zod, Prisma 7, BullMQ, Pino, Sentry (opcional) |
+| Scrapers | HTTP direto (Unidas, Foco); browser (CloakBrowser/Playwright) só para passar pelo anti-bot (Movida, Localiza); Cheerio, Zod |
+| Dados | PostgreSQL 17, Redis 7 |
+| Qualidade | Vitest, Playwright + axe (WCAG 2.1 AA), `tsc` strict, ESLint |
 
-## Locadoras integradas (MVP)
+## Locadoras
 
-| Locadora | Estratégia | Status |
+| Locadora | Como é consultada | Observações |
 |---|---|---|
-| Localiza | Sessão aquecida no browser (passa pelo anti-bot) + `fetch` de dentro da página em `Agencias/localidade` e `Cotacoes` | Cotação real por cidade/data (~1s após a 1ª busca, que leva ~30s); `price` soma a taxa de serviço (15%); fallback estimado se falhar |
-| Movida | Browser só p/ passar pelo Cloudflare; `POST /reserva/info` + `GET` de dentro da página, parse com cheerio | Cotação real por cidade/data (~5s); `price` já soma a taxa de aluguel de 15% que o site omite; fallback estimado se falhar |
-| Unidas | HTTP direto na API interna (`apikey` obtida da home) | Cotação real por cidade/data; fallback estimado se falhar |
-| Foco | HTTP direto: `/api/depots` (loja) + `__NEXT_DATA__` de `/veiculos` | Cotação real por cidade/data (`price` padrão + `prepaidPrice`); fallback estimado se falhar |
+| Localiza | Sessão do browser aquecida (passa pelo anti-bot) + `fetch` de dentro da página em `Agencias/localidade` e `Cotacoes` | ~1 s por busca com a sessão aquecida; `price` soma a taxa de serviço de 15% |
+| Movida | Browser só para passar pelo Cloudflare; `POST /reserva/info` + `GET` de dentro da página; parse com Cheerio | ~5 s por busca; `price` soma a taxa de aluguel de 15% que o site omite |
+| Unidas | HTTP direto na API interna (`apikey` pública obtida da home) | ~1–2 s por busca |
+| Foco | HTTP direto: `/api/depots` + `__NEXT_DATA__` de `/veiculos` | ~2 s; `price` = tarifa padrão e `prepaidPrice` = desconto de cartão/Pix; só cota retiradas com ~10+ dias de antecedência |
 
-## Front (demonstração)
+A loja é resolvida dinamicamente pela própria locadora (aceita cidade, nome do aeroporto ou código IATA, como `GRU`).
+Cidade sem loja devolve vazio — nunca inventa frota. Toda resposta externa é validada com Zod; se um site mudar, o erro
+aparece em vez de dado errado. Cada oferta é `source: 'live'` (cotação real) ou `'estimated'` (referência, oculta por padrão).
 
-```bash
-docker compose up -d && npm run dev      # Postgres + Redis, depois API, worker e front (http://localhost:5173)
-npm run e2e -w web                        # e2e (Playwright) com a API simulada: rápido e sem depender das locadoras
-E2E_LIVE=1 npm run e2e -w web -- live     # fluxo real: cadastro → busca em Guarulhos → favoritar (stack completa no ar)
-npx playwright install chromium           # uma vez, para o e2e
-```
+## API
 
-- **Busca**: resultados chegam à medida que cada locadora responde (etiqueta de progresso por locadora), com comparativo
-  "menor preço por locadora", filtros e ordenação no cliente, preço por diária e total do período, valor pré-pago (Foco)
-  e histórico de preço por oferta. Valores estimados ficam ocultos por padrão (há um seletor nos filtros).
-- **Conta**: sessão por cookie `httpOnly` (o front não guarda credencial no navegador). Telas de entrar, cadastro,
-  recuperar/redefinir senha, confirmar e-mail e painel (favoritos, alertas com datas, trocar senha, excluir conta).
-  Sem servidor de e-mail, os links de confirmação/redefinição aparecem no **log do worker** (`npm run dev:worker`).
-- **Status** (`/status`): resultado do canário por locadora.
-- **Acessibilidade**: os e2e rodam o axe (WCAG 2.1 AA) em todas as telas principais; labels associados, foco gerenciado
-  nos diálogos, `aria-live` no progresso da busca e contraste de texto verificado.
-- **macOS**: o lockfile original só tinha os binários nativos do Linux (Vite/Rolldown, Lightning CSS, Tailwind); os de
-  macOS estão declarados como `optionalDependencies` do front para o Vite subir em qualquer Mac.
-
-## Busca (API)
-
-A busca é assíncrona: a API responde na hora e o **worker** (processo separado) roda os scrapers, gravando as ofertas de
-cada locadora assim que ela termina.
+Busca assíncrona: a API responde na hora e o worker grava as ofertas de cada locadora assim que ela termina.
 
 | Rota | Descrição |
 |---|---|
-| `POST /api/searches` | `{ location, startDate, endDate }` → `202 { id, status, reused }`. Buscas equivalentes (mesma cidade e datas) são reaproveitadas: em andamento, ou concluídas com cotação real nos últimos 30 min. |
-| `GET /api/searches/:id` | Estado + status por locadora + ofertas já disponíveis. Filtros: `category`, `provider`, `maxPrice`, `includeEstimated`. |
-| `GET /api/history` | Série histórica de preço de uma oferta: `offerKey`, `location`, opcional `startDate`/`endDate`, `days`. |
-| `GET /api/search` | **Legada** (usada pelo front atual): síncrona, devolve `{ results }`. Sem parâmetros, devolve as últimas ofertas conhecidas. |
-| `POST/DELETE /api/bookmarks/:offerId` | Favoritos apontam para ofertas (snapshots) que o usuário salvou. |
+| `POST /api/searches` | `{ location, startDate, endDate }` → `202 { id, status, reused }`. Buscas iguais são reaproveitadas (em andamento, ou concluídas com cotação real nos últimos 30 min). |
+| `GET /api/searches/:id` | Estado, status por locadora e ofertas já disponíveis. Filtros: `category`, `provider`, `maxPrice`, `includeEstimated`. |
+| `GET /api/history` | Série de preço de uma oferta: `offerKey`, `location`, opcional `startDate`/`endDate`, `days`. |
+| `GET/POST/DELETE /api/bookmarks` · `/api/alerts` | Favoritos e alertas do usuário. |
+| `GET /api/status/providers` | Saúde de cada locadora segundo o canário. |
+| `POST /api/auth/register` · `login` · `logout` | Cadastro, entrada e saída. |
+| `GET /api/auth/session` | Sempre 200: `{ user }` ou `{ user: null }` (o front usa ao carregar). `GET /api/auth/me` exige login. |
+| `POST /api/auth/verify-email` · `resend-verification` · `forgot-password` · `reset-password` · `change-password` | Confirmação de e-mail e senha. |
+| `DELETE /api/auth/me` | Exclui a conta e tudo que depende dela (pede a senha). |
 
-- Ofertas `estimated` ficam de fora por padrão (`includeEstimated=true` as inclui).
-- Cada oferta capturada vira um `OfferSnapshot`; é a base do histórico de preços e dos alertas.
-- Alertas só consideram cotações reais e olham uma janela de 7 dias a partir de +14 dias (algumas locadoras não cotam retiradas muito próximas).
-- Buscas com mais de 60 dias são removidas diariamente, preservando as que têm ofertas favoritadas.
+Cada oferta capturada vira um `OfferSnapshot`: é a base do histórico de preços, dos favoritos e dos alertas. Buscas com
+mais de 60 dias são removidas diariamente, preservando as que têm ofertas favoritadas.
 
-## Autenticação e segurança
+## Segurança
 
-- **Sessões opacas no banco**: login cria um token aleatório (só o hash SHA-256 fica salvo), entregue em cookie `httpOnly` + `SameSite=Lax` (`Secure` em produção) e, por compatibilidade com o front atual, também no corpo (`token`) para uso como `Authorization: Bearer`. Logout e troca/redefinição de senha **revogam sessões de verdade**; validade de 30 dias com renovação deslizante.
-- **Senhas**: `scrypt` (sem o limite de 72 bytes do bcrypt); contas antigas em bcrypt entram normalmente e são migradas no primeiro login. Política: 8–128 caracteres, sem senhas comuns, repetitivas ou que contenham o e-mail.
-- **Contra força bruta/abuso**: rate limit por IP + e-mail no login (10/15 min), no cadastro (5/h), nos pedidos de e-mail e na API toda; login de e-mail inexistente gasta o mesmo tempo de um real e a recuperação de senha responde sempre igual (não revela quais e-mails existem).
-- **CSRF**: `SameSite=Lax` + checagem de `Origin` em requisições que mudam estado e trazem o cookie.
-- **E-mail** (Resend): confirmação de e-mail, redefinição de senha (link de 1 h, uso único) e alertas. Sem `RESEND_API_KEY` o e-mail só vai para o log (com os links, útil em desenvolvimento); em produção a chave é obrigatória. **Alertas só são enviados para e-mails confirmados.**
-- **Alertas**: cidade, preço alvo, categoria e, opcionalmente, o período da viagem (sem datas, monitora uma janela padrão a partir de +14 dias). Só cotações reais disparam; o aviso não se repete a cada execução (reenvia se o preço cair 5% ou como lembrete após 7 dias). Alertas de viagens que já começaram são encerrados.
-- **Conta**: `DELETE /api/auth/me` (com a senha) apaga a conta e tudo que depende dela (LGPD).
-- O ambiente é validado no boot (`apps/api/src/config.ts`): faltou variável ou valor inseguro em produção, o processo não sobe e diz o que corrigir.
+- **Sessão**: token aleatório guardado só como hash no banco, em cookie `httpOnly` + `SameSite=Lax` (o front não guarda
+  credencial no navegador). O token também vem no corpo do login/cadastro e aceita `Authorization: Bearer`, para scripts e
+  testes. Logout e troca/redefinição de senha revogam sessões de verdade; validade de 30 dias com renovação deslizante.
+- **Senhas**: `scrypt` (hashes bcrypt antigos entram e migram no primeiro login); 8–128 caracteres, sem senhas comuns,
+  repetitivas ou que contenham o e-mail.
+- **Abuso**: rate limit por IP + e-mail no login (10/15 min), cadastro (5/h), pedidos de e-mail e na API toda; login e
+  recuperação de senha não revelam se um e-mail existe; `Origin` verificado em requisições com cookie; corpo limitado a 100 KB.
+- **E-mail** (Resend): confirmação, redefinição (link de 1 h, uso único) e alertas — **só para e-mails confirmados**. Sem
+  `RESEND_API_KEY`, o e-mail vai para o log do worker.
+- **Alertas**: cidade, preço alvo, categoria e período opcional (sem datas, monitora uma janela a partir de +14 dias).
+  Só cotações reais disparam; não repete a cada execução (reenvia se o preço cair 5% ou como lembrete após 7 dias).
+- O ambiente é validado no boot (`apps/api/src/config.ts`): variável faltando ou valor inseguro e o processo não sobe.
 
-| Rota | Descrição |
-|---|---|
-| `POST /api/auth/register` · `login` · `logout` | cadastro, entrada e saída |
-| `GET /api/auth/me` · `DELETE /api/auth/me` | dados da conta · exclusão da conta |
-| `POST /api/auth/verify-email` · `resend-verification` | confirmação de e-mail |
-| `POST /api/auth/forgot-password` · `reset-password` | recuperação de senha |
-| `POST /api/auth/change-password` | troca de senha (mantém só a sessão atual) |
+## Canário
 
-## Canário (saúde dos scrapers)
+Sites de locadoras mudam sem aviso e um scraper quebrado costuma falhar em silêncio. O canário faz uma busca real por
+locadora (padrão: Guarulhos, +21 dias, 3 dias) e reprova quando: não há cotação real, há menos de 3 ofertas reais, algum
+preço sai de R$ 20–3.000, todos os preços são iguais, todas as ofertas caem na mesma categoria ou falta o modelo.
+O worker o roda a cada 6 h; o resultado fica em `/status` e em `GET /api/status/providers`. Rota alterável com `CANARY_LOCATION`.
 
-Sites de locadoras mudam sem aviso, e um scraper quebrado costuma falhar em silêncio (devolve pouco, lixo ou só a frota
-estimada). O canário faz uma busca real por locadora numa rota fixa (padrão: Guarulhos, retirada em +21 dias, 3 dias) e
-reprova quando: não há cotação real, há menos de 3 ofertas reais, algum preço sai de R$ 20–3.000, os preços são todos
-iguais, todas as ofertas caem na mesma categoria ou falta o nome do modelo.
+## Testes
 
-```bash
-npm run canary -w api      # roda agora; imprime um resumo e sai com código 1 se alguma locadora falhou
-```
+| Suíte | O que cobre | Comando |
+|---|---|---|
+| Unitários | scrapers com respostas reais gravadas (fixtures), resolução de loja, Zod, chaves, alertas, canário, e-mail, senha, front (filtros, datas) | `npm test` |
+| Integração | API real com Postgres/Redis: cookies, sessões, CSRF, rate limit, recuperação de senha, single-flight, alertas, exclusão de conta | `npm run test:int -w api` |
+| e2e | Playwright com API simulada: busca progressiva, filtros, favoritos, alertas, conta, 404, servidor fora do ar, fila parada; **axe** em todas as telas | `npm run e2e -w web` |
+| e2e real | cadastro → busca real → favoritar, contra a stack inteira | `E2E_LIVE=1 npm run e2e -w web -- live` |
 
-O worker também o roda a cada 6 h, grava o resultado (`CanaryRun`), registra erro no log (e no Sentry, se houver DSN) e
-expõe `GET /api/status/providers`: última verificação por locadora e taxa de sucesso em 7 dias. A rota pode ser trocada
-com `CANARY_LOCATION`.
-
-## Qualidade dos dados
-
-Toda oferta tem `source: 'live' | 'estimated'`. `live` é cotação real do site da locadora; `estimated` é frota de
-referência ou preço inferido e **não deve ser apresentada como cotação**. O resultado por locadora também traz
-`status` (`ok` / `degraded` / `failed`) via `runScrapers()`. A API só cacheia buscas que tiveram ao menos uma oferta `live`.
+O CI (`.github/workflows/ci.yml`) roda typecheck, build do front, lint, testes unitários e de integração.
 
 ## Variáveis de ambiente
 
-Copie os arquivos `.env.example` antes de iniciar:
+`make setup` copia os `.env.example` (`apps/api`, `apps/web`, `packages/database`). Os padrões servem para desenvolvimento local.
 
-```bash
-cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env
-cp packages/database/.env.example packages/database/.env
-```
+| Variável | Padrão | Para quê |
+|---|---|---|
+| `DATABASE_URL` | Postgres do `docker-compose` (porta 5433) | banco (obrigatória) |
+| `REDIS_URL` | `redis://localhost:6379` | filas e rate limit |
+| `CORS_ORIGIN` / `APP_URL` | `http://localhost:5173` | origens permitidas e links dos e-mails |
+| `RESEND_API_KEY` / `EMAIL_FROM` | — | e-mail real (sem a chave, só log) |
+| `SENTRY_DSN` | — | erros no Sentry (opcional) |
+| `SEARCH_TTL_MINUTES` · `SEARCH_CONCURRENCY` · `SEARCH_RATE_LIMIT_PER_MIN` | 30 · 2 · 20 | comportamento da busca |
+| `CANARY_LOCATION` · `PREWARM` | Guarulhos · ligado | canário e pré-aquecimento (`PREWARM=false` desliga) |
+| `UNIDAS_API_KEY` | obtida sozinha | fixa a `apikey` pública da Unidas |
+| `VITE_API_URL` (front) | `http://localhost:4000` | endereço da API |
+
+## Solução de problemas
+
+- **A busca fica "Consultando…" e avisa que não começou** — o worker não está rodando (`npm run dev:worker`, ou `npm run dev`).
+- **`make setup`/`npm run dev` não conecta ao banco** — o Docker precisa estar aberto; veja `make ps`. Porta ocupada: Postgres usa 5433, Redis 6379, API 4000, front 5173.
+- **Primeira busca lenta (~30 s)** — é o aquecimento da Localiza; fica rápido depois. Rodar `npm run canary -w api` também aquece.
+- **Uma locadora aparece "sem cotação"** — esperado se ela não atende a cidade (a Foco não opera em Brasília nem Manaus) ou, no caso da Foco, se a retirada for em menos de ~10 dias. `/status` mostra se algum scraper quebrou.
+- **Vite não sobe no Mac** (`Cannot find native binding`) — o lockfile original só tinha binários do Linux; os de macOS estão declarados como `optionalDependencies` do front. Rode `npm ci` de novo.
+- **Começar do zero** — `make db-reset` apaga os dados locais e recria o banco.

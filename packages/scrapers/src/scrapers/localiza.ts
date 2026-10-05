@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import type { BrowserContext, Page } from 'playwright';
 import { ScraperParams, ScrapedOffer } from '../types';
-import { newContext } from '../browser';
+import { newContext, closeBrowser } from '../browser';
+import { devParams } from '../dev-params';
 import { logger as log, reportError } from '../logger';
 
 const HOME = 'https://www.localiza.com/brasil/pt-br';
@@ -303,7 +304,8 @@ export async function scrapeLocaliza(params: ScraperParams): Promise<ScrapedOffe
 }
 
 if (require.main === module) {
-  scrapeLocaliza({ location: 'São Paulo', startDate: '2026-12-15', endDate: '2026-12-20' })
+  scrapeLocaliza(devParams())
     .then(r => console.log(`Localiza: ${r.length} ofertas\n`, r.slice(0, 3)))
-    .catch(console.error);
+    .catch(console.error)
+    .finally(() => closeBrowser().finally(() => process.exit(0)));
 }
