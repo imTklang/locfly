@@ -1,22 +1,29 @@
-import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
+import type { NextFunction, Request, Response } from 'express';
+import { extractToken, validateSession } from '../auth/sessions';
 
 export interface AuthRequest extends Request {
   userId?: string;
+  /** hash da sessão atual (para "encerrar as outras sessões") */
+  sessionTokenHash?: string;
+  /** token bruto da sessão atual (logout) */
+  sessionToken?: string;
+  emailVerified?: boolean;
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
-  const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) {
-    res.status(401).json({ error: 'Token não fornecido' });
+export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction): Promise<void> {
+  const found = extractToken(req);
+  if (!found) {
+    res.status(401).json({ error: 'Não autenticado' });
     return;
   }
-  const token = header.slice(7);
-  try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET!) as { userId: string };
-    req.userId = payload.userId;
-    next();
-  } catch {
-    res.status(401).json({ error: 'Token inválido' });
+  const session = await validateSession(found.token);
+  if (!session) {
+    res.status(401).json({ error: 'Sessão inválida ou expirada' });
+    return;
   }
+  req.userId = session.user.id;
+  req.sessionToken = found.token;
+  req.sessionTokenHash = session.tokenHash;
+  req.emailVerified = session.user.emailVerifiedAt !== null;
+  next();
 }

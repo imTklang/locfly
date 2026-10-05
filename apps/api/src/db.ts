@@ -1,5 +1,5 @@
 export { prisma } from '@locfly/database';
-export type { Prisma, Provider, Category, Search } from '@locfly/database';
+export type { Prisma, Provider, Category, Search, AuthTokenType } from '@locfly/database';
 
 // Garante em tempo de compilação que todo provider/categoria compartilhado existe no enum do Prisma.
 import type { Provider as SharedProvider, Category as SharedCategory } from '@locfly/shared';

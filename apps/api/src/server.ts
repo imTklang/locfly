@@ -1,54 +1,11 @@
-import { Sentry } from './instrument'; // deve ser o primeiro import (carrega .env e inicializa o Sentry)
-import express, { type Request, type Response, type NextFunction } from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-
+import './instrument'; // deve ser o primeiro import (carrega .env e inicializa o Sentry)
+import { config } from './config';
+import { createApp } from './app';
 import { logger } from './logger';
-import authRoutes from './routes/auth';
-import searchRoutes from './routes/search';
-import searchesRoutes from './routes/searches';
-import historyRoutes from './routes/history';
-import bookmarkRoutes from './routes/bookmarks';
-import alertRoutes from './routes/alerts';
 
-const app = express();
-const port = process.env.PORT || 4000;
+const cfg = config(); // valida o ambiente no boot: falha rápida, com a lista de problemas
+const app = createApp();
 
-app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:5173', credentials: true }));
-app.use(express.json());
-
-// HTTP request logging
-app.use((req: Request, res: Response, next: NextFunction) => {
-  const start = Date.now();
-  res.on('finish', () => {
-    logger.info({ method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - start });
-  });
-  next();
+app.listen(cfg.PORT, () => {
+  logger.info(`LocFly API rodando em http://localhost:${cfg.PORT}`);
 });
-
-app.get('/status', (_req, res) => {
-  res.json({ status: 'online', timestamp: new Date().toISOString(), version: '1.0.0' });
-});
-
-app.use('/api/auth', authRoutes);
-app.use('/api/search', searchRoutes); // legada (síncrona) — o front novo usa /api/searches
-app.use('/api/searches', searchesRoutes);
-app.use('/api/history', historyRoutes);
-app.use('/api/bookmarks', bookmarkRoutes);
-app.use('/api/alerts', alertRoutes);
-
-Sentry.setupExpressErrorHandler(app);
-
-// Erros não tratados (Express 5 encaminha rejeições de handlers async para cá)
-app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  logger.error({ err }, '[http] erro não tratado');
-  if (res.headersSent) return;
-  res.status(500).json({ error: 'Erro interno. Tente novamente em instantes.' });
-});
-
-app.listen(port, () => {
-  logger.info(`LocFly API rodando em http://localhost:${port}`);
-});
-
-export default app;

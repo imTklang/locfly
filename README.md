@@ -92,6 +92,25 @@ cada locadora assim que ela termina.
 - Alertas só consideram cotações reais e olham uma janela de 7 dias a partir de +14 dias (algumas locadoras não cotam retiradas muito próximas).
 - Buscas com mais de 60 dias são removidas diariamente, preservando as que têm ofertas favoritadas.
 
+## Autenticação e segurança
+
+- **Sessões opacas no banco**: login cria um token aleatório (só o hash SHA-256 fica salvo), entregue em cookie `httpOnly` + `SameSite=Lax` (`Secure` em produção) e, por compatibilidade com o front atual, também no corpo (`token`) para uso como `Authorization: Bearer`. Logout e troca/redefinição de senha **revogam sessões de verdade**; validade de 30 dias com renovação deslizante.
+- **Senhas**: `scrypt` (sem o limite de 72 bytes do bcrypt); contas antigas em bcrypt entram normalmente e são migradas no primeiro login. Política: 8–128 caracteres, sem senhas comuns, repetitivas ou que contenham o e-mail.
+- **Contra força bruta/abuso**: rate limit por IP + e-mail no login (10/15 min), no cadastro (5/h), nos pedidos de e-mail e na API toda; login de e-mail inexistente gasta o mesmo tempo de um real e a recuperação de senha responde sempre igual (não revela quais e-mails existem).
+- **CSRF**: `SameSite=Lax` + checagem de `Origin` em requisições que mudam estado e trazem o cookie.
+- **E-mail** (Resend): confirmação de e-mail, redefinição de senha (link de 1 h, uso único) e alertas. Sem `RESEND_API_KEY` o e-mail só vai para o log (com os links, útil em desenvolvimento); em produção a chave é obrigatória. **Alertas só são enviados para e-mails confirmados.**
+- **Alertas**: cidade, preço alvo, categoria e, opcionalmente, o período da viagem (sem datas, monitora uma janela padrão a partir de +14 dias). Só cotações reais disparam; o aviso não se repete a cada execução (reenvia se o preço cair 5% ou como lembrete após 7 dias). Alertas de viagens que já começaram são encerrados.
+- **Conta**: `DELETE /api/auth/me` (com a senha) apaga a conta e tudo que depende dela (LGPD).
+- O ambiente é validado no boot (`apps/api/src/config.ts`): faltou variável ou valor inseguro em produção, o processo não sobe e diz o que corrigir.
+
+| Rota | Descrição |
+|---|---|
+| `POST /api/auth/register` · `login` · `logout` | cadastro, entrada e saída |
+| `GET /api/auth/me` · `DELETE /api/auth/me` | dados da conta · exclusão da conta |
+| `POST /api/auth/verify-email` · `resend-verification` | confirmação de e-mail |
+| `POST /api/auth/forgot-password` · `reset-password` | recuperação de senha |
+| `POST /api/auth/change-password` | troca de senha (mantém só a sessão atual) |
+
 ## Qualidade dos dados
 
 Toda oferta tem `source: 'live' | 'estimated'`. `live` é cotação real do site da locadora; `estimated` é frota de

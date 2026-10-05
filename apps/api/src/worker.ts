@@ -5,15 +5,19 @@ import { prisma } from './db'
 import { logger } from './logger'
 import { redisConnection } from './queue/connection'
 import { ALERT_QUEUE, alertQueue } from './queue/alertQueue'
-import { EMAIL_QUEUE, sendPriceAlertEmail, type PriceAlertEmailJob } from './queue/emailQueue'
+import { EMAIL_QUEUE, processEmailJob, type EmailJob } from './queue/emailQueue'
 import { SEARCH_QUEUE, searchQueue, type SearchJobData } from './queue/searchQueue'
 import { checkAlerts } from './queue/jobs/checkAlerts'
+import { deleteExpiredSessions } from './auth/sessions'
+import { deleteExpiredAuthTokens } from './auth/tokens'
+import { config } from './config'
 import { cleanupOldSearches, executeSearch } from './search/service'
 
 /**
  * Processo de background: roda as buscas (scrapers/browsers), os alertas, os e-mails e a limpeza.
  * A API só enfileira; manter os browsers aqui isola travamentos e permite escalar separado.
  */
+config() // valida o ambiente já no boot (falha rápida, com a lista de problemas)
 const connection = redisConnection
 const searchConcurrency = Number(process.env.SEARCH_CONCURRENCY) || 2
 
@@ -27,8 +31,8 @@ const alertWorker = new Worker(
   ALERT_QUEUE,
   async (job) => {
     if (job.name === 'cleanup') {
-      const removed = await cleanupOldSearches()
-      logger.info({ removed }, '[cleanup] buscas antigas removidas')
+      const [searches, sessions, tokens] = await Promise.all([cleanupOldSearches(), deleteExpiredSessions(), deleteExpiredAuthTokens()])
+      logger.info({ searches, sessions, tokens }, '[cleanup] registros antigos removidos')
       return
     }
     await checkAlerts(job)
@@ -36,7 +40,7 @@ const alertWorker = new Worker(
   { connection },
 )
 
-const emailWorker = new Worker<PriceAlertEmailJob>(EMAIL_QUEUE, sendPriceAlertEmail, { connection })
+const emailWorker = new Worker<EmailJob>(EMAIL_QUEUE, processEmailJob, { connection, concurrency: 5 })
 
 const workers = [searchWorker, alertWorker, emailWorker]
 for (const w of workers) {

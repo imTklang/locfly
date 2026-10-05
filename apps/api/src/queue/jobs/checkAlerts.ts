@@ -1,96 +1,97 @@
 import type { Job } from 'bullmq'
 import { prisma } from '../../db'
-import { redisConnection } from '../connection'
-import { emailQueue } from '../emailQueue'
+import { evaluateAlert, resolveWindow } from '../../alerts/evaluate'
 import { logger } from '../../logger'
+import { locationKey } from '../../search/keys'
 import { todayInSaoPaulo } from '../../search/schemas'
 import { ensureFreshSearch } from '../../search/service'
+import { emailQueue } from '../emailQueue'
 
-/** Janela monitorada: começa daqui a 14 dias (algumas locadoras só cotam retiradas com antecedência) e dura 7 dias. */
-const ALERT_LEAD_DAYS = 14
-const CHECK_DATE_RANGE_DAYS = 7
-const ALERT_COOLDOWN_S = 86_400
-
-function dayString(offsetDays: number): string {
-  const base = Date.parse(`${todayInSaoPaulo()}T00:00:00Z`)
-  return new Date(base + offsetDays * 86_400_000).toISOString().slice(0, 10)
-}
+const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null)
 
 export async function checkAlerts(_job: Job): Promise<void> {
   logger.info('[checkAlerts] iniciando verificação de alertas')
+  const today = todayInSaoPaulo()
 
   const alerts = await prisma.priceAlert.findMany({
     where: { isActive: true },
-    include: { user: { select: { email: true, name: true } } },
+    include: { user: { select: { email: true, name: true, emailVerifiedAt: true } } },
   })
-
   if (alerts.length === 0) {
     logger.info('[checkAlerts] nenhum alerta ativo')
     return
   }
 
-  logger.info({ count: alerts.length }, '[checkAlerts] alertas ativos encontrados')
+  // Agrupa por cidade + janela para não buscar duas vezes a mesma coisa
+  type Item = { alert: (typeof alerts)[number]; window: ReturnType<typeof resolveWindow> }
+  const groups = new Map<string, { location: string; startDate: string; endDate: string; items: Item[] }>()
+  const expiredIds: string[] = []
 
-  // Agrupa por localização para não buscar duas vezes a mesma cidade
-  const byLocation = new Map<string, typeof alerts>()
   for (const alert of alerts) {
-    if (!byLocation.has(alert.location)) byLocation.set(alert.location, [])
-    byLocation.get(alert.location)!.push(alert)
+    const window = resolveWindow({ startDate: day(alert.startDate), endDate: day(alert.endDate) }, today)
+    if (window.expired) {
+      expiredIds.push(alert.id) // a retirada já passou: alerta encerrado
+      continue
+    }
+    if (!alert.user.emailVerifiedAt) {
+      logger.info({ alertId: alert.id }, '[checkAlerts] e-mail não verificado — alerta ignorado')
+      continue
+    }
+    const key = `${locationKey(alert.location)}|${window.startDate}|${window.endDate}`
+    const group = groups.get(key) ?? { location: alert.location, startDate: window.startDate, endDate: window.endDate, items: [] }
+    group.items.push({ alert, window })
+    groups.set(key, group)
   }
 
-  const startDate = dayString(ALERT_LEAD_DAYS)
-  const endDate = dayString(ALERT_LEAD_DAYS + CHECK_DATE_RANGE_DAYS)
+  if (expiredIds.length > 0) {
+    await prisma.priceAlert.updateMany({ where: { id: { in: expiredIds } }, data: { isActive: false } })
+    logger.info({ count: expiredIds.length }, '[checkAlerts] alertas expirados desativados')
+  }
 
-  for (const [location, locationAlerts] of byLocation) {
+  for (const group of groups.values()) {
     let view
     try {
       // reaproveita busca recente (TTL) ou executa uma nova neste processo
-      view = await ensureFreshSearch({ location, startDate, endDate })
+      view = await ensureFreshSearch({ location: group.location, startDate: group.startDate, endDate: group.endDate })
     } catch (err) {
-      logger.error({ err, location }, '[checkAlerts] erro ao buscar preços para localização')
+      logger.error({ err, location: group.location }, '[checkAlerts] erro ao buscar preços')
+      continue
+    }
+    const offers = view?.offers ?? []
+    if (!offers.some((o) => o.source === 'LIVE')) {
+      logger.warn({ location: group.location }, '[checkAlerts] sem cotações reais para a localização')
       continue
     }
 
-    // só cotações reais: preço estimado nunca dispara alerta
-    const offers = (view?.offers ?? []).filter((o) => o.source === 'LIVE')
-    if (offers.length === 0) {
-      logger.warn({ location }, '[checkAlerts] sem cotações reais para a localização')
-      continue
-    }
-
-    for (const alert of locationAlerts) {
-      const idempotencyKey = `alert:sent:${alert.id}`
-      if (await redisConnection.exists(idempotencyKey)) {
-        logger.info({ alertId: alert.id }, '[checkAlerts] alerta já notificado nas últimas 24h')
+    for (const { alert } of group.items) {
+      const decision = evaluateAlert(
+        {
+          targetPrice: Number(alert.targetPrice),
+          carCategory: alert.carCategory,
+          lastNotifiedAt: alert.lastNotifiedAt,
+          lastNotifiedPrice: alert.lastNotifiedPrice === null ? null : Number(alert.lastNotifiedPrice),
+        },
+        offers,
+      )
+      if (!decision.notify) {
+        logger.info({ alertId: alert.id, reason: decision.reason, best: decision.best }, '[checkAlerts] sem aviso')
         continue
       }
 
-      const matching = offers.filter((o) => {
-        if (o.price > Number(alert.targetPrice)) return false
-        if (alert.carCategory && o.category !== alert.carCategory) return false
-        return true
-      })
-
-      if (matching.length === 0) {
-        logger.info({ alertId: alert.id, targetPrice: alert.targetPrice }, '[checkAlerts] nenhuma oferta abaixo do preço alvo')
-        continue
-      }
-
-      await emailQueue.add('send-price-alert', {
+      const matching = offers.filter((o) => decision.matching.includes(o))
+      await emailQueue.add('price-alert', {
+        kind: 'price-alert',
         to: alert.user.email,
         userName: alert.user.name,
         location: alert.location,
         targetPrice: Number(alert.targetPrice),
-        offers: matching.slice(0, 3).map((o) => ({
-          provider: o.provider,
-          model: o.model,
-          price: o.price,
-          deepLink: o.deepLink,
-        })),
+        startDate: group.startDate,
+        endDate: group.endDate,
+        offers: matching.slice(0, 3).map((o) => ({ provider: o.provider, model: o.model, price: o.price, deepLink: o.deepLink })),
       })
-
-      await redisConnection.set(idempotencyKey, '1', 'EX', ALERT_COOLDOWN_S)
-      logger.info({ alertId: alert.id, matches: matching.length, to: alert.user.email }, '[checkAlerts] e-mail de alerta enfileirado')
+      // estado durável (antes ficava no Redis, com TTL de 24h): evita reavisar o mesmo preço a cada execução
+      await prisma.priceAlert.update({ where: { id: alert.id }, data: { lastNotifiedAt: new Date(), lastNotifiedPrice: decision.best } })
+      logger.info({ alertId: alert.id, reason: decision.reason, best: decision.best, matches: matching.length }, '[checkAlerts] e-mail de alerta enfileirado')
     }
   }
 

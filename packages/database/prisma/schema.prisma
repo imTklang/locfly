@@ -30,23 +30,34 @@ model User {
   id            String    @id @default(uuid())
   email         String    @unique
   passwordHash  String
+  /// preenchido ao confirmar o e-mail; alertas só são enviados para e-mails verificados
+  emailVerifiedAt DateTime?
   name          String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   priceAlerts   PriceAlert[]
   bookmarks     Bookmark[]
+  sessions      Session[]
+  authTokens    AuthToken[]
 }
 
 
 model PriceAlert {
   id            String    @id @default(uuid())
   userId        String
-  user          User      @relation(fields: [userId], references: [id])
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   location      String
   targetPrice   Decimal
   carCategory   String?
   isActive      Boolean   @default(true)
   createdAt     DateTime  @default(now())
+  /// janela da viagem monitorada; sem datas, usa a janela padrão do worker
+  startDate     DateTime? @db.Date
+  endDate       DateTime? @db.Date
+  lastNotifiedAt    DateTime?
+  lastNotifiedPrice Decimal? @db.Decimal(10, 2)
+
+  @@index([isActive])
 }
 
 enum OfferSource {
@@ -116,10 +127,46 @@ model OfferSnapshot {
 model Bookmark {
   id              String        @id @default(uuid())
   userId          String
-  user            User          @relation(fields: [userId], references: [id])
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   offerSnapshotId String
   offerSnapshot   OfferSnapshot @relation(fields: [offerSnapshotId], references: [id])
   createdAt       DateTime      @default(now())
 
   @@unique([userId, offerSnapshotId])
+}
+
+/// Sessão de login. Só o hash (SHA-256) do token é guardado; o token vai ao cliente em cookie httpOnly.
+model Session {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  userAgent  String?
+  ip         String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum AuthTokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// Token de uso único enviado por e-mail (confirmação de e-mail, redefinição de senha). Guarda só o hash.
+model AuthToken {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, type])
+  @@index([expiresAt])
 }
