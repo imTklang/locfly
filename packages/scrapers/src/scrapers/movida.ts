@@ -151,7 +151,15 @@ export function parseCards(html: string): Card[] {
   return cards;
 }
 
-export function toOffers(cards: Card[]): ScrapedOffer[] {
+/**
+ * A Movida guarda o itinerário em sessão (POST /reserva/info), então não existe URL pronta com as datas.
+ * O link aponta para uma página do LocFly que reenvia esse POST no navegador do usuário e cai na escolha de veículo.
+ */
+export function bridgeLink(form: Record<string, string>): string {
+  return `/ir/movida?f=${Buffer.from(JSON.stringify(form)).toString('base64url')}`;
+}
+
+export function toOffers(cards: Card[], deepLink: string = DEEP_LINK): ScrapedOffer[] {
   return cards.filter(c => isPublicGroup(c.groupName)).map(c => ({
     provider: 'MOVIDA' as const,
     groupCode: c.group,
@@ -161,7 +169,7 @@ export function toOffers(cards: Card[]): ScrapedOffer[] {
     transmission: c.transmission,
     hasAC: c.hasAC,
     seats: c.seats,
-    deepLink: DEEP_LINK,
+    deepLink,
     imageUrl: c.imageUrl,
     source: 'live' as const,
   }));
@@ -196,7 +204,7 @@ export async function listMovidaStores(): Promise<Loja[]> {
   }
 }
 
-async function fetchEscolhaHtml(params: ScraperParams): Promise<string> {
+async function fetchEscolhaHtml(params: ScraperParams): Promise<{ html: string; form: Record<string, string> }> {
   try {
     return await fetchEscolhaHtmlOnce(params, await getContext());
   } catch (err) {
@@ -207,7 +215,7 @@ async function fetchEscolhaHtml(params: ScraperParams): Promise<string> {
   }
 }
 
-async function fetchEscolhaHtmlOnce(params: ScraperParams, context: BrowserContext): Promise<string> {
+async function fetchEscolhaHtmlOnce(params: ScraperParams, context: BrowserContext): Promise<{ html: string; form: Record<string, string> }> {
   const page = await context.newPage();
   try {
     await page.goto(ITINERARY_URL, { waitUntil: 'domcontentloaded', timeout: 40_000 });
@@ -218,7 +226,8 @@ async function fetchEscolhaHtmlOnce(params: ScraperParams, context: BrowserConte
     if (!loja) throw new StoreNotFoundError(`nenhuma loja da Movida encontrada para "${params.location}"`);
     log.info({ location: params.location, store: loja.IATA, name: loja.NOME }, '[MOVIDA] loja resolvida');
 
-    const body = encodeFormLatin1(buildForm(loja, params));
+    const form = buildForm(loja, params);
+    const body = encodeFormLatin1(form);
     // Atenção: sem funções auxiliares nomeadas aqui dentro — o esbuild (tsx) injeta `__name`, que não existe na página.
     const result = await page.evaluate(async (formBody: string) => {
       // o POST grava o itinerário na sessão e redireciona para a escolha de veículo
@@ -235,7 +244,7 @@ async function fetchEscolhaHtmlOnce(params: ScraperParams, context: BrowserConte
 
     if (result.status !== 200) throw new Error(`POST /reserva/info retornou HTTP ${result.status}`);
     if (!result.url.includes('escolha-seu-veiculo')) throw new Error(`redirecionamento inesperado: ${result.url}`);
-    return result.html;
+    return { html: result.html, form };
   } finally {
     await page.close().catch(() => {});
   }
@@ -275,7 +284,8 @@ const FLEET: Omit<ScrapedOffer, 'source'>[] = [
 
 export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[]> {
   try {
-    const offers = toOffers(parseCards(await fetchEscolhaHtml(params)));
+    const { html, form } = await fetchEscolhaHtml(params);
+    const offers = toOffers(parseCards(html), bridgeLink(form));
     if (offers.length > 0) {
       log.info({ offers: offers.length }, '[MOVIDA] ofertas reais capturadas');
       return offers;

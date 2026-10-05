@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { NoQuotationError, categorize, extractVeiculos, matchDepot, rentalDays, toOffers } from '../scrapers/foco';
+import { NoQuotationError, buildExtrasLink, categorize, extractQuotationId, extractVeiculos, matchDepot, rentalDays, toOffers } from '../scrapers/foco';
 
 const html = readFileSync(join(__dirname, 'fixtures/foco-veiculos.html'), 'utf8');
 const DEEP = 'https://reservas.aluguefoco.com.br/';
@@ -79,5 +79,30 @@ describe('Foco — dias e loja', () => {
   it('não devolve loja com stopsell nem cidade desconhecida', () => {
     expect(matchDepot(depots, 'Natal')).toBeUndefined();
     expect(matchDepot(depots, 'Cidade Inexistente')).toBeUndefined();
+  });
+});
+
+describe('Foco — link direto para o carro', () => {
+  const items = extractVeiculos(html);
+  const ctx = { storeCode: 'SAO10', startDate: '2026-11-04', endDate: '2026-11-07', quotationId: 123 };
+
+  it('monta /extras com grupo, tarifas, loja e datas da busca', () => {
+    const item = items.find((i) => i.rate?.pospago?.RateID)!;
+    const url = new URL(buildExtrasLink(item, ctx)!);
+    expect(url.pathname).toBe('/extras');
+    expect(url.searchParams.get('pickup_store')).toBe('SAO10');
+    expect(url.searchParams.get('pickup_date')).toBe('2026-11-04');
+    expect(url.searchParams.get('return_date')).toBe('2026-11-07');
+    expect(url.searchParams.get('rate_id')).toBe('123');
+    expect(url.searchParams.get('vehicle_class')).toBe(item.group);
+    expect(url.searchParams.get('vehicle_rate')).toBeTruthy();
+    expect(Number(url.searchParams.get('rate_exp'))).toBeGreaterThan(Date.now());
+  });
+  it('sem id da cotação não inventa link', () => {
+    expect(buildExtrasLink(items[0]!, { ...ctx, quotationId: undefined })).toBeUndefined();
+  });
+  it('lê o id da cotação do __NEXT_DATA__', () => {
+    expect(extractQuotationId('<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"quotation":{"id":42}}}}</script>')).toBe(42);
+    expect(extractQuotationId('<html></html>')).toBeUndefined();
   });
 });

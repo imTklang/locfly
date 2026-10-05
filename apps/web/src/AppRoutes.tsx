@@ -12,6 +12,7 @@ const SearchResults = lazy(() => import('./pages/SearchResults.tsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
 const Status = lazy(() => import('./pages/Status.tsx'));
 const Legal = lazy(() => import('./pages/Legal.tsx'));
+const GoMovida = lazy(() => import('./pages/GoMovida.tsx'));
 const NotFound = lazy(() => import('./pages/NotFound.tsx'));
 
 export function AppRoutes() {
@@ -26,6 +27,7 @@ export function AppRoutes() {
               <Route path="/verify-email" element={<VerifyEmail />} />
               <Route path="/search" element={<SearchResults />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/ir/movida" element={<GoMovida />} />
               <Route path="/status" element={<Status />} />
               <Route path="/termos" element={<Legal page="termos" />} />
               <Route path="/privacidade" element={<Legal page="privacidade" />} />

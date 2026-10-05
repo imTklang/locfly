@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RENTAL_FEE_RATE, buildForm, encodeFormLatin1, isPublicGroup, mapCategory, matchLoja, parseCards, toOffers } from '../scrapers/movida';
+import { RENTAL_FEE_RATE, bridgeLink, buildForm, encodeFormLatin1, isPublicGroup, mapCategory, matchLoja, parseCards, toOffers } from '../scrapers/movida';
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8');
 const html = read('movida-escolha.html');
@@ -88,5 +88,17 @@ describe('Movida — loja e formulário', () => {
 
   it('codifica o formulário em latin1 (Ã → %C3, espaço → +)', () => {
     expect(encodeFormLatin1({ loja: 'SÃO PAULO', a: 'x y' })).toBe('loja=S%C3O+PAULO&a=x+y');
+  });
+});
+
+describe('Movida — link para a escolha do veículo', () => {
+  it('carrega o formulário (loja e datas) no link e volta idêntico', () => {
+    const form = { loja: 'SÃO PAULO - GUARULHOS', data_retirada: '04/11/2026', data_devolucao: '07/11/2026' };
+    const link = bridgeLink(form);
+    expect(link.startsWith('/ir/movida?f=')).toBe(true);
+    expect(JSON.parse(Buffer.from(link.split('f=')[1]!, 'base64url').toString())).toEqual(form);
+  });
+  it('as ofertas usam o link informado', () => {
+    expect(toOffers(parseCards(html), '/ir/movida?f=x').every((o) => o.deepLink === '/ir/movida?f=x')).toBe(true);
   });
 });

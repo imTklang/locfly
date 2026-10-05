@@ -16,6 +16,7 @@ const Rate = z.object({
   price: z.coerce.number(),                       // total do período, pago na retirada
   pre_paid_price: z.coerce.number().optional(),   // total do período, pré-pago (cartão/pix)
   availability: z.string().optional(),
+  RateID: z.string().optional(),                  // id da tarifa, usado no link direto para /extras
 }).passthrough();
 
 const VeiculoItem = z.object({
@@ -129,6 +130,37 @@ class StoreNotFoundError extends Error {}
 /** O site redirecionou para a home (sem grupos): datas fora da janela que ele cota por este caminho (retirada muito próxima). */
 export class NoQuotationError extends Error {}
 
+/** id da cotação (`quotation.id` do `__NEXT_DATA__`), exigido pela página de extras. */
+export function extractQuotationId(html: string): number | undefined {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m?.[1]) return undefined;
+  const id = (JSON.parse(m[1]) as { props?: { pageProps?: { quotation?: { id?: unknown } } } }).props?.pageProps?.quotation?.id;
+  return typeof id === 'number' ? id : undefined;
+}
+
+/** A cotação da Foco vale cerca de 1 hora; o link direto para /extras segue o mesmo prazo. */
+const QUOTE_TTL_MS = 55 * 60_000;
+
+/** Link direto para a página de extras do grupo escolhido, com loja e datas da busca (abre numa sessão nova). */
+export function buildExtrasLink(item: VeiculoItem, ctx: { storeCode: string; startDate: string; endDate: string; quotationId?: number }): string | undefined {
+  const { pospago, cartao, pix } = item.rate ?? {};
+  const standard = cartao ?? pospago ?? pix;
+  if (ctx.quotationId === undefined || !standard?.RateID) return undefined;
+  const qs = new URLSearchParams({
+    pickup_store: ctx.storeCode, pickup_date: ctx.startDate, pickup_time: '12:00',
+    return_store: ctx.storeCode, return_date: ctx.endDate, return_time: '12:00',
+    rate_exp: String(Date.now() + QUOTE_TTL_MS),
+    rate_id: String(ctx.quotationId),
+    vehicle_rate: standard.RateID,
+    vehicle_class: item.group,
+  });
+  if (pix?.RateID) qs.set('rate_pix', pix.RateID);
+  if (cartao?.RateID) qs.set('rate_cartao', cartao.RateID);
+  if (pospago?.RateID) qs.set('rate_pospago', pospago.RateID);
+  qs.set('cdp_id', 'FOCPRE');
+  return `${SITE}/extras?${qs}`;
+}
+
 export function extractVeiculos(html: string): VeiculoItem[] {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m?.[1]) throw new Error('__NEXT_DATA__ ausente na página de veículos da Foco');
@@ -152,7 +184,7 @@ export function extractVeiculos(html: string): VeiculoItem[] {
 }
 
 /** Converte os grupos da Foco em ofertas (só grupos disponíveis e com tarifa). */
-export function toOffers(items: VeiculoItem[], days: number, deepLink: string): ScrapedOffer[] {
+export function toOffers(items: VeiculoItem[], days: number, deepLink: string | ((item: VeiculoItem) => string)): ScrapedOffer[] {
   const offers: ScrapedOffer[] = [];
   for (const it of items) {
     const rates = Object.values(it.rate ?? {}).filter((r): r is z.infer<typeof Rate> => !!r && typeof r === 'object');
@@ -176,7 +208,7 @@ export function toOffers(items: VeiculoItem[], days: number, deepLink: string): 
       transmission: /autom/i.test(it.transmission ?? '') ? 'Automático' : 'Manual',
       hasAC: it.air_conditioning ?? true,
       seats: it.n_seats ?? 5,
-      deepLink,
+      deepLink: typeof deepLink === 'function' ? deepLink(it) : deepLink,
       imageUrl: it.image ? new URL(it.image.url, CMS).href : undefined,
       source: 'live',
     });
@@ -217,7 +249,6 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     const store = await resolveStore(params.location);
     log.info({ location: params.location, store: store.code, title: store.title }, '[FOCO] loja resolvida');
 
-    const deepLink = `${SITE}/?pickup_store=${store.code}&pickup_date=${params.startDate}&return_date=${params.endDate}`;
     const qs = new URLSearchParams({
       pickup_store: store.code,
       pickup_date: params.startDate,
@@ -228,7 +259,13 @@ export async function scrapeFoco(params: ScraperParams): Promise<ScrapedOffer[]>
     });
     const html = await (await httpGet(`${SITE}/veiculos?${qs}`, 'text/html')).text();
 
-    const offers = toOffers(extractVeiculos(html), rentalDays(params.startDate, params.endDate), deepLink);
+    const quotationId = extractQuotationId(html);
+    const resultsLink = `${SITE}/veiculos?${qs}`;
+    const offers = toOffers(
+      extractVeiculos(html),
+      rentalDays(params.startDate, params.endDate),
+      (item) => buildExtrasLink(item, { storeCode: store.code, startDate: params.startDate, endDate: params.endDate, quotationId }) ?? resultsLink,
+    );
     if (offers.length > 0) return offers;
     log.warn({ store: store.code }, '[FOCO] página sem grupos disponíveis');
   } catch (err) {
