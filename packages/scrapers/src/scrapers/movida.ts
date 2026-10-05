@@ -1,83 +1,223 @@
+import * as cheerio from 'cheerio';
+import { z } from 'zod';
 import { ScraperParams, ScrapedOffer } from '../types';
-import { newContext, findVehicleArray, rawToOffer } from '../browser';
+import type { BrowserContext } from 'playwright';
+import { newContext } from '../browser';
 import { logger as log, reportError } from '../logger';
 
-const BOOKING_URL = 'https://www.movida.com.br/reserva/itinerario-escolher/';
-const DEEP_LINK = 'https://www.movida.com.br/locacao-de-veiculos';
+const SITE = 'https://www.movida.com.br';
+const ITINERARY_URL = `${SITE}/reserva/itinerario-escolher/`;
+const DEEP_LINK = `${SITE}/locacao-de-veiculos`;
+const PICKUP_HOUR = '10:00';
 
-function mapCategory(groupName: string): ScrapedOffer['category'] {
+// ── Contrato dos dados (validado com Zod) ──────────────────────────────────
+
+/** Loja da lista `var lojas = [...]` embutida na página do itinerário. */
+const Loja = z.object({
+  id: z.string(),
+  NOME: z.string(),
+  IATA: z.string(),
+  AEROPORTO: z.string(),
+  CIDADE: z.string().nullish(),
+  LATITUDE: z.string().nullish(),
+  LONGITUDE: z.string().nullish(),
+  OPERATIONTIMES: z.unknown().optional(),
+  IS24H: z.union([z.string(), z.number()]).nullish(),
+}).passthrough();
+const Lojas = z.array(Loja).min(1);
+type Loja = z.infer<typeof Loja>;
+
+/** Card de grupo extraído da página de escolha de veículo. */
+const Card = z.object({
+  group: z.string(),            // "HW"
+  groupName: z.string(),        // "SUV automático"
+  model: z.string().min(1),     // "VW T-Cross, Nivus ou similar"
+  price: z.number().positive(), // diária (paga na loja), sem a taxa de aluguel de 15%
+  transmission: z.string(),
+  seats: z.number().int().positive(),
+  hasAC: z.boolean(),
+  imageUrl: z.string().optional(),
+});
+type Card = z.infer<typeof Card>;
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+function normalize(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+/** Categoria a partir do nome do grupo ("SUV automático", "Econômico sedan com ar condicionado"…). */
+export function mapCategory(groupName: string): ScrapedOffer['category'] {
   const s = groupName.toUpperCase();
-  if (/VAN|MINIVAN|MASTER|DUCATO|SPRINTER|JUMPY|FURGÃO|FURGAO/.test(s)) return 'VAN';
-  if (/SUV|4X4|CROSSOVER/.test(s)) return 'SUV';
-  if (/LUX|PREM|EXECUT|BMW|AUDI|MERC|VOLVO|JAGUAR/.test(s)) return 'LUXO';
-  if (/INTER|SEDAN|COMPACTO SEDÃ|COMPACTO SEDA/.test(s)) return 'INTERMEDIARIO';
-  return 'ECONOMICO';
+  if (/VAN|MASTER|DUCATO|SPRINTER/.test(s)) return 'VAN';
+  if (/\bSUV\b|4X4|CROSSOVER/.test(s)) return 'SUV';
+  if (/EXECUT|LUXO/.test(s)) return 'LUXO';
+  if (/INTERMEDI|PICK-?UP/.test(s)) return 'INTERMEDIARIO';
+  return 'ECONOMICO'; // Compacto / Econômico (inclui sedan econômico)
 }
 
-function parsePrice(text: string): number {
-  const m = text.match(/R\$\s*([\d.]+,\d+)/);
-  if (!m) return 0;
-  return parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+/** Grupos exclusivos para PCD não são oferta pública. */
+export function isPublicGroup(groupName: string): boolean {
+  return !/PCD/i.test(groupName);
 }
 
-// Shadow DOM helpers — injected as raw JS string into page.evaluate
-const HELPERS = `
-  function getAllCals(root) {
-    if (!root) return [];
-    const r = [];
-    r.push(...root.querySelectorAll('app-calendar'));
-    for (const el of root.querySelectorAll('*')) { if (el.shadowRoot) r.push(...getAllCals(el.shadowRoot)); }
-    return r;
+/** Escolhe a loja pelo texto digitado; prefere aeroporto e correspondência exata de cidade. */
+export function matchLoja(lojas: Loja[], location: string): Loja | undefined {
+  const q = normalize(location);
+  if (!q) return undefined;
+  const byCity = lojas.filter(l => normalize(l.CIDADE ?? '') === q);
+  const byName = lojas.filter(l => normalize(l.NOME).includes(q));
+  const pool = byCity.length ? byCity : byName;
+  return pool.find(l => l.AEROPORTO === '1') ?? pool[0];
+}
+
+/** `application/x-www-form-urlencoded` em ISO-8859-1 (o site é latin1). */
+export function encodeFormLatin1(fields: Record<string, string>): string {
+  const enc = (v: string) =>
+    Array.from(v, (ch) => {
+      const code = ch.charCodeAt(0);
+      if (/[A-Za-z0-9*\-._]/.test(ch)) return ch;
+      if (ch === ' ') return '+';
+      return `%${(code < 256 ? code : 63).toString(16).toUpperCase().padStart(2, '0')}`;
+    }).join('');
+  return Object.entries(fields).map(([k, v]) => `${enc(k)}=${enc(v)}`).join('&');
+}
+
+const brDate = (iso: string) => iso.split('-').reverse().join('/');
+
+export function buildForm(loja: Loja, params: ScraperParams): Record<string, string> {
+  const ops = JSON.stringify(loja.OPERATIONTIMES ?? []);
+  const is24h = String(loja.IS24H ?? '0');
+  const name = loja.NOME;
+  return {
+    loja: name, loja1: name,
+    iata_retirada: loja.IATA, loja_iata: loja.IATA, loja_iata_id: loja.id,
+    data_retirada: brDate(params.startDate), hora_retirada: PICKUP_HOUR,
+    lojad: name, loja2: name,
+    lojad_iata: loja.IATA, lojad_iata_id: loja.id, iata_devolucao: loja.IATA,
+    data_devolucao: brDate(params.endDate), hora_devolucao: PICKUP_HOUR,
+    cupom: '', chk_devolucao_loja: 'false', diaria_adicional: 'false',
+    cordx: loja.LATITUDE ?? '', cordy: loja.LONGITUDE ?? '',
+    loja_operationTime: ops, loja_is24h: is24h,
+    lojad_is24h: is24h, lojad_operationTime: ops,
+  };
+}
+
+class StoreNotFoundError extends Error {}
+
+// ── Parse da página de escolha de veículo ──────────────────────────────────
+
+const parseBRL = (s: string) => parseFloat(s.replace(/\./g, '').replace(',', '.'));
+
+export function parseCards(html: string): Card[] {
+  const $ = cheerio.load(html);
+  const cards: Card[] = [];
+  let invalid = 0;
+
+  $('.veiculoBox').each((_, el) => {
+    const box = $(el);
+    const groupText = box.find('div.grupo').first().text().replace(/\s+/g, ' ').trim(); // "GRUPO HW - SUV automático"
+    const m = groupText.match(/^GRUPO\s+([A-Z0-9]+)\s*[-–]\s*(.+)$/);
+    const priceTitle = box.find('span.clube-price__value-discount--size_walk').first().attr('title');
+    if (!m || !priceTitle) return; // layouts auxiliares (clube/template) não são grupos de oferta
+
+    const label = (title: string) => box.find(`span.reserva__label[title="${title}"]`).first().text().replace(/\s+/g, ' ').trim();
+    const img = box.find('img.veiculoBox__car').first().attr('src');
+    const seatsMatch = label('Ocupantes').match(/\d+/);
+
+    const parsed = Card.safeParse({
+      group: m[1],
+      groupName: m[2],
+      model: box.find('b').first().text().replace(/\s+/g, ' ').trim(),
+      price: parseBRL(priceTitle),
+      transmission: /autom/i.test(label('Transmissão')) ? 'Automático' : 'Manual',
+      seats: seatsMatch ? Number(seatsMatch[0]) : 5,
+      hasAC: label('Ar condicionado') !== '',
+      imageUrl: img?.startsWith('http') ? img : undefined,
+    });
+    if (parsed.success) cards.push(parsed.data);
+    else invalid++;
+  });
+
+  if (invalid > 0) log.warn({ invalid, valid: cards.length }, '[MOVIDA] cards fora do contrato ignorados');
+  return cards;
+}
+
+export function toOffers(cards: Card[]): ScrapedOffer[] {
+  return cards.filter(c => isPublicGroup(c.groupName)).map(c => ({
+    provider: 'MOVIDA' as const,
+    model: c.model.replace(/,?\s*ou similar\s*$/i, '').trim(),
+    category: mapCategory(c.groupName),
+    price: c.price,
+    transmission: c.transmission,
+    hasAC: c.hasAC,
+    seats: c.seats,
+    deepLink: DEEP_LINK,
+    imageUrl: c.imageUrl,
+    source: 'live' as const,
+  }));
+}
+
+// ── Coleta (browser só para passar pelo Cloudflare; o resto é fetch de dentro da página) ──
+
+// Um único contexto é reaproveitado entre buscas: o cookie de liberação do Cloudflare persiste e evita novo desafio a cada busca.
+let sharedContext: Promise<BrowserContext> | null = null;
+
+function getContext(): Promise<BrowserContext> {
+  if (!sharedContext) sharedContext = newContext();
+  return sharedContext;
+}
+
+async function resetContext(): Promise<void> {
+  const ctx = sharedContext;
+  sharedContext = null;
+  await ctx?.then(c => c.close()).catch(() => {});
+}
+
+async function fetchEscolhaHtml(params: ScraperParams): Promise<string> {
+  try {
+    return await fetchEscolhaHtmlOnce(params, await getContext());
+  } catch (err) {
+    if (err instanceof StoreNotFoundError) throw err;
+    log.warn({ err }, '[MOVIDA] falha na coleta — nova tentativa com contexto limpo');
+    await resetContext();
+    return fetchEscolhaHtmlOnce(params, await getContext());
   }
-  function getAllSels(root) {
-    if (!root) return [];
-    const r = [];
-    r.push(...root.querySelectorAll('app-custom-select'));
-    for (const el of root.querySelectorAll('*')) { if (el.shadowRoot) r.push(...getAllSels(el.shadowRoot)); }
-    return r;
+}
+
+async function fetchEscolhaHtmlOnce(params: ScraperParams, context: BrowserContext): Promise<string> {
+  const page = await context.newPage();
+  try {
+    await page.goto(ITINERARY_URL, { waitUntil: 'domcontentloaded', timeout: 40_000 });
+    await page.waitForFunction(() => Array.isArray((window as unknown as { lojas?: unknown }).lojas), undefined, { timeout: 25_000 });
+
+    const lojas = Lojas.parse(await page.evaluate(() => (window as unknown as { lojas: unknown }).lojas));
+    const loja = matchLoja(lojas, params.location);
+    if (!loja) throw new StoreNotFoundError(`nenhuma loja da Movida encontrada para "${params.location}"`);
+    log.info({ location: params.location, store: loja.IATA, name: loja.NOME }, '[MOVIDA] loja resolvida');
+
+    const body = encodeFormLatin1(buildForm(loja, params));
+    // Atenção: sem funções auxiliares nomeadas aqui dentro — o esbuild (tsx) injeta `__name`, que não existe na página.
+    const result = await page.evaluate(async (formBody: string) => {
+      // o POST grava o itinerário na sessão e redireciona para a escolha de veículo
+      const res = await fetch('/reserva/info', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: formBody,
+        credentials: 'include',
+      });
+      const charset = /charset=([\w-]+)/i.exec(res.headers.get('content-type') ?? '')?.[1] ?? 'iso-8859-1';
+      const html = new TextDecoder(charset).decode(await res.arrayBuffer());
+      return { status: res.status, url: res.url, html };
+    }, body);
+
+    if (result.status !== 200) throw new Error(`POST /reserva/info retornou HTTP ${result.status}`);
+    if (!result.url.includes('escolha-seu-veiculo')) throw new Error(`redirecionamento inesperado: ${result.url}`);
+    return result.html;
+  } finally {
+    await page.close().catch(() => {});
   }
-  function navCalToMonth(cal, targetMonth) {
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const header = cal.shadowRoot.querySelector(
-        '.month-title, .calendar-title, .header-month, [class*="month-year"], [class*="current-month"], h4, h3'
-      );
-      if (!header) break;
-      const text = header.textContent.toLowerCase();
-      const months = ['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-      const monthsAccent = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-      let idx = monthsAccent.findIndex(m => text.includes(m));
-      if (idx === -1) idx = months.findIndex(m => text.includes(m));
-      if (idx === targetMonth - 1) break;
-      const btn = cal.shadowRoot.querySelector(
-        '.next-month, .next, [class*="next-month"], [class*="arrow-next"], button:last-of-type'
-      );
-      if (btn) btn.click(); else break;
-    }
-  }
-  function clickCal(cal, targetDay, targetMonth) {
-    if (!cal || !cal.shadowRoot) return 'no shadow';
-    if (targetMonth) navCalToMonth(cal, targetMonth);
-    const days = Array.from(cal.shadowRoot.querySelectorAll('.day')).filter(
-      d => !d.classList.contains('other-month') && !d.classList.contains('disabled') && /^\\d+$/.test((d.textContent || '').trim())
-    );
-    for (const d of days) { if ((d.textContent || '').trim() === String(targetDay)) { d.click(); return 'clicked ' + targetDay; } }
-    const pick = days.find(d => parseInt((d.textContent || '').trim()) >= targetDay) || days[days.length - 1];
-    if (pick) { pick.click(); return 'fallback ' + (pick.textContent || '').trim(); }
-    return 'no days: ' + days.length;
-  }
-  function clickHora(sel, time) {
-    if (!sel || !sel.shadowRoot) return 'no shadow';
-    const opts = sel.shadowRoot.querySelectorAll('.option');
-    if (opts.length === 0) {
-      const container = sel.shadowRoot.querySelector('.custom-select-container');
-      if (container) container.click();
-      return 'opened';
-    }
-    for (const o of opts) { if ((o.textContent || '').trim().startsWith(time)) { o.click(); return 'clicked ' + time; } }
-    if (opts.length >= 10) { opts[10].click(); return 'clicked idx10'; }
-    return 'no match';
-  }
-`;
+}
 
 const FLEET: Omit<ScrapedOffer, 'source'>[] = [
   // ECONÔMICO
@@ -112,223 +252,22 @@ const FLEET: Omit<ScrapedOffer, 'source'>[] = [
 ];
 
 export async function scrapeMovida(params: ScraperParams): Promise<ScrapedOffer[]> {
-  const [, sm, sd] = params.startDate.split('-').map(Number);
-  const [, rm, rd] = params.endDate.split('-').map(Number);
-
-  const context = await newContext();
-  const apiCaptured: ScrapedOffer[] = [];
   try {
-    const page = await context.newPage();
-    page.on('response', async (res) => {
-      try {
-        const ct = res.headers()['content-type'] || '';
-        if (!ct.includes('json')) return;
-        const json = await res.json();
-        const arr = findVehicleArray(json);
-        if (!arr || arr.length === 0) return;
-        log.info(`[MOVIDA][🎯 API] ${res.url().slice(0, 90)} → ${arr.length} itens`);
-        for (const v of arr) {
-          const offer = rawToOffer(v, 'MOVIDA', DEEP_LINK, mapCategory);
-          if (offer) apiCaptured.push(offer);
-        }
-      } catch { /* silent */ }
-    });
-
-    await page.goto(BOOKING_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.waitForTimeout(6000);
-
-    const app = page.locator('app-itinerario');
-
-    // ── 1. Store ──
-    const storeInput = app.locator('input[name="loja1"]');
-    await storeInput.click();
-    await page.waitForTimeout(300);
-    await storeInput.pressSequentially(params.location, { delay: 120 });
-
-    let sugN = 0;
-    for (let i = 0; i < 12; i++) {
-      await page.waitForTimeout(500);
-      sugN = await app.locator('[class*="ng-box"] li, [class*="autocomplete"] li').count();
-      if (sugN > 0) break;
+    const offers = toOffers(parseCards(await fetchEscolhaHtml(params)));
+    if (offers.length > 0) {
+      log.info({ offers: offers.length }, '[MOVIDA] ofertas reais capturadas');
+      return offers;
     }
-    if (sugN === 0) throw new Error(`no store suggestions for: ${params.location}`);
-
-    const sug = app.locator('[class*="ng-box"] li, [class*="autocomplete"] li');
-    let storeSelected = false;
-    for (let i = 0; i < sugN; i++) {
-      const t = await sug.nth(i).textContent().catch(() => '');
-      if (t && /aeroporto/i.test(t)) { await sug.nth(i).click(); storeSelected = true; break; }
-      if (i === sugN - 1) { await sug.first().click(); storeSelected = true; }
-    }
-    if (!storeSelected) throw new Error('could not select store');
-    // Aguardar confirmação BFF (até 10s) antes de prosseguir com datas
-    for (let i = 0; i < 20; i++) {
-      await page.waitForTimeout(500);
-      const bffDone = await page.evaluate(() => !!(window as unknown as Record<string, unknown>).__storeBff).catch(() => false);
-      if (bffDone) break;
-    }
-    await page.waitForTimeout(500);
-    log.info('[MOVIDA] store selected');
-
-    // ── 2. Pickup date ──
-    await page.evaluate(`(function() {
-      ${HELPERS}
-      const wc = document.querySelector('app-itinerario');
-      return clickCal(getAllCals(wc && wc.shadowRoot)[0], ${sd}, ${sm});
-    })()`);
-    await page.waitForTimeout(2500);
-
-    // ── 3. Pickup hora ──
-    const h1: string = await page.evaluate(`(function() {
-      ${HELPERS}
-      const wc = document.querySelector('app-itinerario');
-      return clickHora(getAllSels(wc && wc.shadowRoot)[0], '10:00');
-    })()`);
-    if (h1 === 'opened') {
-      await page.waitForTimeout(1500);
-      await page.evaluate(`(function() {
-        ${HELPERS}
-        const wc = document.querySelector('app-itinerario');
-        const opts = getAllSels(wc && wc.shadowRoot)[0].shadowRoot.querySelectorAll('.option');
-        for (const o of opts) { if ((o.textContent || '').trim().startsWith('10:00')) { o.click(); return; } }
-        if (opts[10]) opts[10].click();
-      })()`);
-    }
-    await page.waitForTimeout(2500);
-    log.info({ hora: h1 }, '[MOVIDA] pickup hora');
-
-    // ── 4. Return date ──
-    await page.evaluate(`(function() {
-      ${HELPERS}
-      const wc = document.querySelector('app-itinerario');
-      const cals = getAllCals(wc && wc.shadowRoot);
-      if (cals.length >= 2) return clickCal(cals[1], ${rd}, ${rm});
-      return 'no cal2: ' + cals.length;
-    })()`);
-    await page.waitForTimeout(2500);
-
-    // ── 5. Return hora ──
-    const h2: string = await page.evaluate(`(function() {
-      ${HELPERS}
-      const wc = document.querySelector('app-itinerario');
-      const sels = getAllSels(wc && wc.shadowRoot);
-      if (sels.length < 2) return 'only ' + sels.length;
-      return clickHora(sels[1], '10:00');
-    })()`);
-    if (h2 === 'opened') {
-      await page.waitForTimeout(1500);
-      await page.evaluate(`(function() {
-        ${HELPERS}
-        const wc = document.querySelector('app-itinerario');
-        const sels = getAllSels(wc && wc.shadowRoot);
-        if (sels.length < 2) return;
-        const opts = sels[1].shadowRoot.querySelectorAll('.option');
-        for (const o of opts) { if ((o.textContent || '').trim().startsWith('10:00')) { o.click(); return; } }
-        if (opts[10]) opts[10].click();
-      })()`);
-    }
-    await page.waitForTimeout(2000);
-    log.info({ hora: h2 }, '[MOVIDA] return hora');
-
-    // ── 6. Submit ──
-    await page.evaluate(`(function() {
-      function clickFirst(root) {
-        for (const el of root.querySelectorAll('button')) {
-          if (!el.disabled && el.offsetParent !== null) { el.click(); return true; }
-        }
-        for (const el of root.querySelectorAll('*')) {
-          if (el.shadowRoot && clickFirst(el.shadowRoot)) return true;
-        }
-        return false;
-      }
-      const wc = document.querySelector('app-itinerario');
-      if (wc && wc.shadowRoot) clickFirst(wc.shadowRoot);
-    })()`);
-    log.info('[MOVIDA] Buscar clicked');
-
-    // ── 7. Wait for results page ──
-    try {
-      await page.waitForURL('**/escolha-seu-veiculo**', { timeout: 15000 });
-    } catch { /* check URL below */ }
-    await page.waitForTimeout(4000);
-
-    if (!page.url().includes('escolha-seu-veiculo')) {
-      throw new Error(`did not reach results page, url: ${page.url()}`);
-    }
-    log.info(`[MOVIDA] results page: ${page.url()}`);
-
-    // Scroll para ativar lazy-loading se houver
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(2000);
-
-    // ── 8. Scrape vehicle cards ──
-    const raw = await page.evaluate(() => {
-      type Card = { model: string; groupCode: string; groupName: string; priceText: string; imageUrl: string };
-      const results: Card[] = [];
-
-      document.querySelectorAll('.block-select.block-car').forEach((card) => {
-        const el = card as HTMLElement;
-        const text = el.innerText || '';
-        if (!text.includes('/dia')) return; // skip non-date-quoted cards
-
-        const grupoMatch = text.match(/GRUPO\s+([A-Z0-9]+)\s*[-–]\s*([^\n]+)/i);
-        const groupCode = grupoMatch?.[1] || '';
-        const groupName = (grupoMatch?.[2] || '').trim().split('\n')[0].trim();
-
-        const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-        const grupoIdx = lines.findIndex((l) => /GRUPO/i.test(l));
-        const model = grupoIdx > 0
-          ? lines.slice(0, grupoIdx).join(', ')
-          : (groupName || lines[0] || '');
-
-        const priceMatch = text.match(/R\$\s*[\d.,]+\s*\/dia/);
-        const priceText = priceMatch?.[0] || '';
-
-        const img = card.querySelector('img.img-responsive, img.veiculoBox__car, img') as HTMLImageElement | null;
-        const imageUrl = (img?.src || '').startsWith('http') ? (img?.src || '') : '';
-
-        if (groupCode && priceText) results.push({ model, groupCode, groupName, priceText, imageUrl });
-      });
-
-      return results;
-    });
-
-    log.info(`[MOVIDA] ${raw.length} cards scraped from DOM`);
-    if (raw.length === 0) throw new Error('no vehicle cards found');
-
-    const offers: ScrapedOffer[] = raw.map((r) => {
-      const price = parsePrice(r.priceText);
-      const g = r.groupName;
-      const transmission = /autom/i.test(g) ? 'Automático' : /manual/i.test(g) ? 'Manual' : 'Automático';
-      const seats = /van|minivan|master|ducato|sprinter/i.test(g) ? 7 : 5;
-      return {
-        provider: 'MOVIDA' as const,
-        model: r.model || `Grupo ${r.groupCode}`,
-        category: mapCategory(g),
-        price,
-        transmission,
-        hasAC: true,
-        seats,
-        deepLink: DEEP_LINK,
-        imageUrl: r.imageUrl || undefined,
-        source: 'live' as const,
-      };
-    }).filter((o) => o.price > 0);
-
-    if (offers.length === 0) throw new Error('no valid offers after parsing');
-    log.info(`[MOVIDA] ✓ ${offers.length} ofertas reais capturadas (DOM)`);
-    return offers;
-
+    log.warn('[MOVIDA] página sem grupos disponíveis');
   } catch (err) {
-    reportError(err, { provider: 'MOVIDA', location: params.location });
-    if (apiCaptured.length > 0) {
-      log.info(`[MOVIDA] ✓ ${apiCaptured.length} ofertas via API intercept`);
-      return apiCaptured;
+    if (err instanceof StoreNotFoundError) {
+      log.info({ location: params.location }, '[MOVIDA] sem loja na localidade');
+      return []; // não inventa frota para uma cidade onde a Movida não opera
     }
-  } finally {
-    await context.close();
+    reportError(err, { provider: 'MOVIDA', location: params.location });
   }
 
+  log.warn('[MOVIDA] sem cotação real — usando frota de referência (estimada)');
   return FLEET.map(o => ({ ...o, source: 'estimated' as const }));
 }
 

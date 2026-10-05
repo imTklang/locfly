@@ -1,0 +1,107 @@
+[
+  {
+    "id": "5",
+    "NOME": "SÃO PAULO - GUARULHOS AEROPORTO",
+    "IATA": "GRU",
+    "AEROPORTO": "1",
+    "CIDADE": "GUARULHOS",
+    "LATITUDE": "-23.446738",
+    "LONGITUDE": "-46.490524",
+    "IS24H": "1",
+    "OPERATIONTIMES": [
+      {
+        "OperationTime": {
+          "Start": "00:00:00",
+          "End": "23:59:00",
+          "Sun": "true",
+          "Mon": "true",
+          "Tue": "true",
+          "Weds": "true",
+          "Thur": "true",
+          "Fri": "true",
+          "Sat": "true"
+        }
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "NOME": "RIO DE JANEIRO - GALEÃO AEROPORTO",
+    "IATA": "GIG",
+    "AEROPORTO": "1",
+    "CIDADE": "RIO DE JANEIRO",
+    "LATITUDE": "-22.815247",
+    "LONGITUDE": "-43.241231",
+    "IS24H": "1",
+    "OPERATIONTIMES": [
+      {
+        "OperationTime": {
+          "Start": "00:00:00",
+          "End": "23:59:00",
+          "Sun": "true",
+          "Mon": "true",
+          "Tue": "true",
+          "Weds": "true",
+          "Thur": "true",
+          "Fri": "true",
+          "Sat": "true"
+        }
+      }
+    ]
+  },
+  {
+    "id": "25",
+    "NOME": "RECIFE AEROPORTO",
+    "IATA": "REC",
+    "AEROPORTO": "1",
+    "CIDADE": "RECIFE",
+    "LATITUDE": "-8.13543",
+    "LONGITUDE": "-34.91620",
+    "IS24H": "1",
+    "OPERATIONTIMES": [
+      {
+        "OperationTime": {
+          "Start": "00:00:00",
+          "End": "23:59:00",
+          "Sun": "true",
+          "Mon": "true",
+          "Tue": "true",
+          "Weds": "true",
+          "Thur": "true",
+          "Fri": "true",
+          "Sat": "true"
+        }
+      }
+    ]
+  },
+  {
+    "id": "1432",
+    "NOME": "RIO BRANCO BOSQUE",
+    "IATA": "RIOBR",
+    "AEROPORTO": "0",
+    "CIDADE": "RIO BRANCO",
+    "LATITUDE": "-9.9637229",
+    "LONGITUDE": "-67.8285762",
+    "IS24H": "0",
+    "OPERATIONTIMES": [
+      {
+        "OperationTime": {
+          "Start": "08:00:00",
+          "End": "18:00:00",
+          "Mon": "true",
+          "Tue": "true",
+          "Weds": "true",
+          "Thur": "true",
+          "Fri": "true"
+        }
+      },
+      {
+        "OperationTime": {
+          "Start": "08:00:00",
+          "End": "12:00:00",
+          "Sat": "true"
+        }
+      }
+    ]
+  }
+]

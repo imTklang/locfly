@@ -68,7 +68,7 @@ packages/
 | Locadora | Estratégia | Status |
 |---|---|---|
 | Localiza | API pública `GruposCarros/Brasil/resumo` | Modelos e imagens reais; preços estimados |
-| Movida | Fallback frota estática | Cloudflare bloqueia headless |
+| Movida | Browser só p/ passar pelo Cloudflare; `POST /reserva/info` + `GET` de dentro da página, parse com cheerio | Cotação real por cidade/data (~5s); `price` não inclui a taxa de aluguel de 15% do site; fallback estimado se falhar |
 | Unidas | HTTP direto na API interna (`apikey` obtida da home) | Cotação real por cidade/data; fallback estimado se falhar |
 | Foco | HTTP direto: `/api/depots` (loja) + `__NEXT_DATA__` de `/veiculos` | Cotação real por cidade/data (`price` padrão + `prepaidPrice`); fallback estimado se falhar |
 
