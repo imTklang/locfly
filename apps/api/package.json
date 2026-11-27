@@ -22,8 +22,8 @@
     "@locfly/database": "*",
     "@locfly/scrapers": "*",
     "@locfly/shared": "*",
-    "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@sentry/node": "^10.0.0",
     "@types/bcrypt": "^6.0.0",
     "@types/pg": "^8.20.0",
@@ -44,7 +44,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^25.5.0",
-    "prisma": "^7.10.0",
+    "prisma": "^7.10.1",
     "typescript": "^5.9.3"
   }
 }
