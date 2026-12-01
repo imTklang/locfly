@@ -10,7 +10,7 @@ import { logger as log, reportError } from '../logger';
 
 const SITE = 'https://www.movida.com.br';
 const ITINERARY_URL = `${SITE}/reserva/itinerario-escolher/`;
-const DEEP_LINK = `${SITE}/locacao-de-veiculos`;
+const DEEP_LINK = `${SITE}/aluguel`; // página de busca do site novo (2026-12)
 const PICKUP_HOUR = '10:00';
 /** O site exibe a diária sem a "Taxa de aluguel (15%)"; somamos para comparar com as demais locadoras. */
 export const RENTAL_FEE_RATE = 0.15;
@@ -112,6 +112,13 @@ export function buildForm(loja: Loja, params: ScraperParams): Record<string, str
 }
 
 class StoreNotFoundError extends Error {}
+/** A página do fluxo antigo não existe mais (o site foi refeito): não adianta esperar nem tentar de novo. */
+export class SiteChangedError extends Error {}
+
+/** O site novo devolve 200 com a página "Página não encontrada - 404" para rotas que deixaram de existir. */
+export function isNotFoundPage(title: string, status: number | undefined): boolean {
+  return status === 404 || /n[ãa]o encontrada|\b404\b/i.test(title);
+}
 
 // ── Parse da página de escolha de veículo ──────────────────────────────────
 
@@ -208,7 +215,7 @@ async function fetchEscolhaHtml(params: ScraperParams): Promise<{ html: string; 
   try {
     return await fetchEscolhaHtmlOnce(params, await getContext());
   } catch (err) {
-    if (err instanceof StoreNotFoundError) throw err;
+    if (err instanceof StoreNotFoundError || err instanceof SiteChangedError) throw err;
     log.warn({ err }, '[MOVIDA] falha na coleta — nova tentativa com contexto limpo');
     await resetContext();
     return fetchEscolhaHtmlOnce(params, await getContext());
@@ -218,8 +225,18 @@ async function fetchEscolhaHtml(params: ScraperParams): Promise<{ html: string; 
 async function fetchEscolhaHtmlOnce(params: ScraperParams, context: BrowserContext): Promise<{ html: string; form: Record<string, string> }> {
   const page = await context.newPage();
   try {
-    await page.goto(ITINERARY_URL, { waitUntil: 'domcontentloaded', timeout: 40_000 });
-    await page.waitForFunction(() => Array.isArray((window as unknown as { lojas?: unknown }).lojas), undefined, { timeout: 25_000 });
+    const resp = await page.goto(ITINERARY_URL, { waitUntil: 'domcontentloaded', timeout: 40_000 });
+    // espera a lista de lojas OU a 404 do site novo — o que vier primeiro (sem gastar 25 s numa página que não existe)
+    if (resp?.status() !== 404) {
+      await page.waitForFunction(
+        () => Array.isArray((window as unknown as { lojas?: unknown }).lojas) || /n[ãa]o encontrada|\b404\b/i.test(document.title),
+        undefined,
+        { timeout: 25_000 },
+      );
+    }
+    if (isNotFoundPage(await page.title(), resp?.status())) {
+      throw new SiteChangedError('a página de itinerário da Movida não existe mais (site novo)');
+    }
 
     const lojas = Lojas.parse(await page.evaluate(() => (window as unknown as { lojas: unknown }).lojas));
     const loja = matchLoja(lojas, params.location);

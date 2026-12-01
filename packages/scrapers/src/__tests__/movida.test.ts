@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RENTAL_FEE_RATE, bridgeLink, buildForm, encodeFormLatin1, isPublicGroup, mapCategory, matchLoja, parseCards, toOffers } from '../scrapers/movida';
+import { RENTAL_FEE_RATE, bridgeLink, buildForm, encodeFormLatin1, isNotFoundPage, isPublicGroup, mapCategory, matchLoja, parseCards, toOffers } from '../scrapers/movida';
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8');
 const html = read('movida-escolha.html');
@@ -100,5 +100,15 @@ describe('Movida — link para a escolha do veículo', () => {
   });
   it('as ofertas usam o link informado', () => {
     expect(toOffers(parseCards(html), '/ir/movida?f=x').every((o) => o.deepLink === '/ir/movida?f=x')).toBe(true);
+  });
+});
+
+describe('isNotFoundPage', () => {
+  it('reconhece a 404 do site novo (que responde 200) e o status 404', () => {
+    expect(isNotFoundPage('Página não encontrada - 404 - Movida', 200)).toBe(true);
+    expect(isNotFoundPage('Movida', 404)).toBe(true);
+  });
+  it('não confunde a página de itinerário com 404', () => {
+    expect(isNotFoundPage('Escolha seu itinerário | Movida', 200)).toBe(false);
   });
 });
